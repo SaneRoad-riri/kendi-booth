@@ -1,1 +1,10 @@
-# kendi-booth
+# Kendi Booth
+
+An online photobooth: four shots, live filters, face try-ons, candy stickers and two-place strips.
+
+- `index.html`: the whole site (no build step). Look for the CANDY, DECKS, FRAMES, FILTERS and PROPS lists to change things.
+- `art.js`: the 3D artwork. Swap any picture for your own PNG or WebP data URI.
+- `vendor/`: face-api (MIT), gifenc (MIT), qrcode-generator (MIT).
+- Friend links: the backend runs in the `study-buddies` Supabase project as table `kendi_rooms`, private bucket `kendi-halves`, edge function `kendi-booth` and hourly cron job `kendi-booth-sweep`. Photos are deleted after 24 hours.
+
+The Supabase key in `index.html` is the public anon key, which is meant to be visible. The table and bucket are closed to it; only the edge function can read them.
