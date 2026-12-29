@@ -179,7 +179,7 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
    <div class="pane" id="p-frame" hidden><div class="grid" id="frames"></div></div>
    <div class="pane" id="p-photo" hidden><div class="grid" id="filters"></div><p>Not happy with one? Swap just that shot.</p><div class="row" id="redo"></div><input class="file" id="one" type="file" accept="image/*" aria-label="Replace one shot" tabindex="-1"></div>
    <div class="pane" id="p-note" hidden><label for="note">Secret note on the back<textarea id="note" rows="4" maxlength="180" placeholder="To you, from me..."></textarea></label><button id="turnover">Flip the strip</button></div>
-   <div class="pane" id="p-event" hidden><p>Running a booth for an org or a party? Put its name and logo at the bottom of every strip.</p><label for="ename">Event name<input type="text" id="ename" maxlength="26" placeholder="Name of your event"></label><div class="row"><label class="btn" for="logo">Add logo<input class="file" id="logo" type="file" accept="image/*"></label><button id="nologo">Remove logo</button></div></div>
+   <div class="pane" id="p-event" hidden><p>Choose what shows at the bottom of your strip.</p><div class="two"><button id="ttog" aria-pressed="true">Title: shown</button><button id="dtog" aria-pressed="true">Date: shown</button></div><label for="ename">Change the title<input type="text" id="ename" maxlength="26" placeholder="Your names, event or org"></label><div class="row"><label class="btn" for="logo">Add logo<input class="file" id="logo" type="file" accept="image/*"></label><button id="nologo">Remove logo</button></div></div>
    <div class="save"><p>More ways to save</p>
     <button id="gif">Save moving GIF</button><button id="saveback">Save the back</button>
     <button id="half">Save my half to send</button>
@@ -328,14 +328,17 @@ function render(c,o={}){
    filter(c,FILTERS[filt],PX,y,PW,PH)}
   else{c.fillStyle='#f6d5d3';c.fillRect(PX,y,PW,PH);put(c,5,W/2,y+140,150);c.fillStyle=RED;c.textAlign='center';c.font='30px "Archivo Narrow",Arial';c.fillText("saved for a friend's shot",W/2,y+260)}
   c.restore()}
- if(f.plate){c.fillStyle=f.plate;rr(c,PX,1590,PW,180,3);c.fill()}
+ const text=titleOn||dateOn||logo;if(f.plate&&text){c.fillStyle=f.plate;rr(c,PX,1590,PW,180,3);c.fill()}
  const lx=logo?PX+20:0;if(logo){const s=Math.min(130/logo.width,130/logo.height);c.drawImage(logo,lx+(130-logo.width*s)/2,1680-logo.height*s/2,logo.width*s,logo.height*s)}
  const cx=logo?W/2+76:W/2,mw=logo?350:490;c.fillStyle=f.ink;c.textAlign='center';
- fit(c,$('ename').value.trim()||'Kendi Booth',cx,1692,mw,116,SCR);
- fit(c,new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}),cx,1750,mw,32,'"Archivo Narrow",Arial');f.top?.(c);
+ if(titleOn)fit(c,$('ename').value.trim()||'Kendi Booth',cx,dateOn?1692:1716,mw,116,SCR);
+ if(dateOn)fit(c,new Date().toLocaleDateString('en-PH',{year:'numeric',month:'long',day:'numeric'}),cx,titleOn?1750:1700,mw,titleOn?32:44,'"Archivo Narrow",Arial');f.top?.(c);
  stk.forEach((s,i)=>{c.save();c.translate(s.x,s.y);c.rotate(s.r+(o.live?Math.sin((t+i*.23)*6.283)*.13:0));c.drawImage(CANDY[s.k].img,-s.s/2,-s.s/2,s.s,s.s);
   if(o.sel&&i===sel){c.strokeStyle='#4a35d8';c.lineWidth=5;c.setLineDash([12,9]);c.strokeRect(-s.s/2-6,-s.s/2-6,s.s+12,s.s+12)}c.restore()});
  c.restore()}
+let titleOn=true,dateOn=true;try{titleOn=localStorage.getItem('title')!=='off';dateOn=localStorage.getItem('date')!=='off'}catch{}
+const shown=()=>{for(const[b,n,on]of[['ttog','Title',titleOn],['dtog','Date',dateOn]]){$(b).textContent=n+': '+(on?'shown':'hidden');$(b).setAttribute('aria-pressed',on)}try{localStorage.setItem('title',titleOn?'on':'off');localStorage.setItem('date',dateOn?'on':'off')}catch{}};
+$('ttog').onclick=()=>{titleOn=!titleOn;shown();paint()};$('dtog').onclick=()=>{dateOn=!dateOn;shown();paint()};
 let raf=0,saved=false;const paint=()=>{saved=false;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{render($('strip').getContext('2d'),{sel:true});backside()})};
 function backside(){const c=$('back').getContext('2d');fill(c,CR);c.strokeStyle=RED;c.lineWidth=3;c.strokeRect(26,26,W-52,H-52);
  CANDY.slice(0,8).forEach((k,i)=>c.drawImage(k.img,56+i%4*128,1530+(i>3?115:0),104,104));
@@ -460,7 +463,7 @@ function jars(){$('jars').replaceChildren(...CANDY.slice(0,8).map((c,k)=>{return
 function bagged(){$('bag').replaceChildren(...(bag.length?bag.map((k,n)=>{const b=el('button',{onclick(){bag.splice(n,1);bagged()}},pic(k));b.setAttribute('aria-label','Take out '+CANDY[k].name);return b}):['Your bag is empty.']))}
 function choose(box,items,get,set){const go=()=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===get()));box.replaceChildren(...items.map((n,i)=>{const b=el('button',{onclick(){set(i);go();paint()}});b.append(...n);return b}));go()}
 function redoButtons(){$('redo').replaceChildren(...mine().map(i=>el('button',{textContent:'Shot '+(i+1),onclick(){if(src==='camera')shoot([i]);else{oneAt=i;$('one').click()}}})))}
-const TABS={candy:'Candy',frame:'Frames',photo:'Photos',note:'Secret note',event:'Event'};
+const TABS={candy:'Candy',frame:'Frames',photo:'Photos',note:'Secret note',event:'Title & logo'};
 const tab=t=>{for(const k in TABS){$('p-'+k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)}if(t!=='note')$('flip').classList.remove('f')};
 for(const k in TABS){const b=el('button',{id:'t-'+k,textContent:TABS[k],onclick:()=>tab(k)});b.setAttribute('role','tab');$('tabs').append(b)}tab('candy');
 $('deck').append(...Object.keys(DECKS).map(d=>new Option(d,d)));
@@ -484,7 +487,7 @@ $('friend').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
  role='a';if(!$('room').hidden&&shots[0]&&shots[1]){place();develop(false)}else{show('booth');say("Your friend's half is loaded. Now take your two shots.")}}catch(x){$('say3').textContent=x.message}};
 $('mode').onchange=()=>{if(!duo()){friend=null;role='a';$('guest').hidden=true}};
 const split=im=>[0,1].map(i=>{const k=canvas(1056,736);k.getContext('2d').drawImage(im,0,im.height/2*i,im.width,im.height/2,0,0,1056,736);return k});
-$('note').oninput=()=>{$('flip').classList.add('f');paint()};$('ename').oninput=paint;$('ename').onchange=paint;
+$('note').oninput=()=>{$('flip').classList.add('f');paint()};shown();$('ename').oninput=()=>{if($('ename').value.trim()&&!titleOn){titleOn=true;shown()}paint()};$('ename').onchange=paint;
 $('turnover').onclick=()=>$('flip').classList.toggle('f');
 const startOver=()=>{const cam=src==='camera';resetLink();code='';role='a';friend=null;linkOn=false;$('guest').hidden=true;$('mode').value='solo';show('booth');say('');if(cam)$('start').click()};
 $('again').onclick=()=>saved?startOver():$('ask').showModal();
