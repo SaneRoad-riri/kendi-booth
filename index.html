@@ -52,6 +52,7 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
 #guest{border:1.5px solid var(--red);padding:12px 14px}
 .card{position:absolute;inset:auto 6% 7%;background:var(--cream);border:1.5px solid var(--ink);padding:14px;text-align:center;font-size:clamp(21px,4.6vw,30px);line-height:1.15}
 .count{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(180px,44vw,330px)/1 var(--script);color:#fff;text-shadow:0 2px 26px #3a000c}
+#pill{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;background:var(--cream);border:1.5px solid var(--ink);padding:4px 12px;font-size:16px;text-align:center}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 .flash.go{animation:fl .5s}
 @keyframes fl{0%{opacity:1}100%{opacity:0}}
@@ -92,6 +93,7 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
     <div class="count" id="count" aria-live="assertive"></div>
     <div class="card" id="card" hidden></div>
     <div class="flash" id="flash"></div>
+    <p id="pill" role="status" hidden></p>
    </div>
   </div>
   <div class="side">
@@ -322,31 +324,39 @@ const PROPS=[
  {n:'Cookie pal',pic:4,draw:(c,f)=>at(c,4,f,1.75,1.05,1.7,.12)}
 ];
 const at=(c,k,f,x,y,s,a=0)=>{const q=Math.cos(f.a),z=Math.sin(f.a);put(c,k,f.x+(x*q-y*z)*f.d,f.y+(x*z+y*q)*f.d,s*f.d,f.a+a)};
-let faces=[],faceLib=null,watching=false;
-const avg=(p,a,b)=>{let x=0,y=0;for(let i=a;i<b;i++){x+=p[i].x;y+=p[i].y}return[x/(b-a),y/(b-a)]};
-const loadFaces=()=>faceLib??=new Promise((ok,no)=>{const t=document.createElement('script');t.src='vendor/face-api.js';t.onload=ok;t.onerror=no;document.head.append(t)}).then(async()=>{const F=self.faceapi;await Promise.all([F.nets.tinyFaceDetector.loadFromUri('vendor'),F.nets.faceLandmark68TinyNet.loadFromUri('vendor')])});
+let faces=[],seen=[],finder=null,watching=false;
+const note=t=>{$('pill').hidden=!t;$('pill').textContent=t||''};
+/* the finder lives in a worker: this thread only draws */
+const startFinder=()=>finder??=new Promise((ok,no)=>{const w=new Worker('vendor/face-worker.js'),t=setTimeout(()=>{w.terminate();no(Error('slow'))},30000);
+ w.onerror=()=>{clearTimeout(t);w.terminate();no(Error('worker'))};w.onmessage=({data})=>{clearTimeout(t);if(data.fail){w.terminate();return no(Error(data.fail))}
+  ok({find:m=>new Promise((a,b)=>{const t=setTimeout(()=>{w.terminate();finder=null;b(Error('stuck'))},8000);w.onmessage=e=>{clearTimeout(t);a(e.data.faces)};w.postMessage(m,[m.data])})})}});
 async function watch(){
  if(watching)return;watching=true;
- try{say('Finding faces...');await loadFaces();const v=$('vid');let miss=0,first=true;
+ try{note('Getting your try-on ready...');const f=await startFinder(),v=$('vid'),small=canvas(4,4),c=small.getContext('2d',{willReadFrequently:true});let miss=0;note(prop&&stream?'Finding your face...':'');
   while(stream&&prop){
-   if(v.readyState>1){const got=await faceapi.detectAllFaces(v,new faceapi.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.32})).withFaceLandmarks(true);
-    const now=got.slice(0,5).map(g=>{const p=g.landmarks.positions;return[avg(p,36,42),avg(p,42,48),[p[1].x,p[1].y],[p[15].x,p[15].y]]});
-    if(now.length){miss=0;if(first){first=false;say('')}faces=now.map(n=>{const o=faces.find(o=>Math.hypot(o[0][0]-n[0][0],o[0][1]-n[0][1])<v.videoWidth*.09);return o?n.map((q,i)=>[o[i][0]*.4+q[0]*.6,o[i][1]*.4+q[1]*.6]):n})}
-    else if(++miss>5){faces=[];if(miss===12)say('No face found yet. Move closer or add some light.')}}
-   await wait(40)}
- }catch{faceLib=null;prop=0;say('Try-ons could not load. Filters still work.');marks()}
- faces=[];watching=false}
+   if(v.readyState>1&&v.videoWidth){const s=Math.min(1,320/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*s),h=Math.round(v.videoHeight*s);if(small.width!==w||small.height!==h){small.width=w;small.height=h}
+    c.drawImage(v,0,0,w,h);const got=await f.find({data:c.getImageData(0,0,w,h).data.buffer,w,h});if(!stream)break;
+    if(got.length){miss=0;note('');seen=got.map(n=>n.map(([x,y])=>[x*v.videoWidth,y*v.videoHeight]))}else if(++miss>5){seen=[];faces=[];if(miss>12)note('No face found. Move closer or add light.')}}
+   await wait(45)}
+ }catch{finder=null;prop=0;marks();say("Try-ons couldn't run on this phone. Filters still work.")}
+ note('');faces=[];seen=[];watching=false}
+/* glide toward the latest result on every frame, so props move smoothly even when the finder is slow */
+const glide=()=>{const W=$('vid').videoWidth;faces=seen.map(n=>{const o=faces.find(o=>Math.hypot(o[0][0]-n[0][0],o[0][1]-n[0][1])<W*.12);return o?n.map((q,i)=>[o[i][0]*.65+q[0]*.35,o[i][1]*.65+q[1]*.35]):n})};
 /* one frame: mirrored video + props, no filter (the filter is added on top, so it can still be changed later) */
 function frameOf(w,h,k=canvas(w,h)){const v=$('vid'),c=k.getContext('2d'),mir=face==='user';if(!v.videoWidth)return k;
  c.save();if(mir){c.translate(w,0);c.scale(-1,1)}cover(c,v,0,0,w,h);c.restore();
  if(prop){const s=Math.max(w/v.videoWidth,h/v.videoHeight),ox=(v.videoWidth-w/s)/2,oy=(v.videoHeight-h/s)/2,m=([x,y])=>{const X=(x-ox)*s;return[mir?w-X:X,(y-oy)*s]};
   for(const f of faces){let[l,r,jl,jr]=f.map(m);if(l[0]>r[0]){[l,r]=[r,l];[jl,jr]=[jr,jl]}PROPS[prop].draw(c,{x:(l[0]+r[0])/2,y:(l[1]+r[1])/2,d:Math.hypot(r[0]-l[0],r[1]-l[1]),a:Math.atan2(r[1]-l[1],r[0]-l[0]),jl,jr})}}
  return k}
-function tick(){if(!stream)return;const k=$('live');frameOf(792,552,k);filter(k.getContext('2d'),FILTERS[filt],0,0,792,552);requestAnimationFrame(tick)}
+let last=0,slow=0;
+function tick(t=0){if(!stream)return;requestAnimationFrame(tick);if(t-last<30)return;const gap=t-last;last=t;const k=$('live'),a=performance.now();
+ if(prop)glide();frameOf(k.width,k.height,k);filter(k.getContext('2d'),FILTERS[filt],0,0,k.width,k.height);
+ /* a phone that can't keep up gets a smaller preview; the saved shots stay full size */
+ if(gap<1000&&(gap>70||performance.now()-a>28))slow++;else slow=Math.max(0,slow-1);if(slow>25&&k.width>400){k.width=Math.round(k.width/1.5);k.height=Math.round(k.width*46/66);slow=0}}
 
 /* ---------- SHOOTING ---------- */
 function snap(im,w=1056,h=736){const k=canvas(w,h);cover(k.getContext('2d'),im,0,0,w,h);return k}
-const stopCam=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;faces=[];$('vid').srcObject=null};
+const stopCam=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;faces=[];seen=[];$('vid').srcObject=null};
 async function openCam(){stopCam();const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1280},height:{ideal:960}},audio:false});stream=s;const v=$('vid');v.srcObject=s;await v.play();tick();if(prop)watch()}
 let want=null;
 const busy=b=>{$('booth').classList.toggle('live',b);$('idle').hidden=b;$('busy').hidden=!b};
@@ -452,7 +462,7 @@ $('gif').onclick=async()=>{const b=$('gif');b.disabled=true;say('Making your GIF
  for(let i=0;i<12;i++){render(c,{live:true,t:i/12});const d=c.getImageData(0,0,w,h).data,p=quantize(d,256);g.writeFrame(applyPalette(d,p),w,h,{palette:p,delay:110});await wait(0)}
  g.finish();say('');await give(new Blob([g.bytes()],{type:'image/gif'}),'kendi-moving-strip.gif')}catch{say('The GIF could not be made. Try again.')}b.disabled=false};
 const marks=()=>{[...$('lfilt').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===filt));[...$('lprop').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===prop));[...$('filters').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===filt))};
-$('lprop').append(...PROPS.map((p,i)=>el('button',{onclick(){prop=i;say('');marks();if(prop&&stream)watch()}},...(p.pic==null?[]:[pic(p.pic)]),p.n)));
+$('lprop').append(...PROPS.map((p,i)=>el('button',{onclick(){prop=i;say('');marks();if(!prop)note('');if(prop&&stream)watch()}},...(p.pic==null?[]:[pic(p.pic)]),p.n)));
 $('filters').addEventListener('click',()=>marks());
 
 /* ---------- FRIEND LINKS (Supabase) ---------- */
