@@ -155,6 +155,7 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
 .grid button[aria-pressed=true]{background:var(--red);color:var(--cream)}
 .grid img{width:min(100%,92px);height:auto;margin:auto}
 .grid canvas{width:100%;height:auto}
+#which{display:flex;flex-wrap:nowrap}#which button{flex:1 1 0;padding-inline:4px}#which [aria-pressed=true]{background:var(--red);color:var(--cream)}
 .pane label{display:grid;gap:5px}
 .pane label.btn{display:inline-flex}
 .save{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -177,7 +178,7 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
     <label class="btn" for="own">Add my own drawing (PNG)<input class="file" id="own" type="file" accept="image/*"></label>
    </div>
    <div class="pane" id="p-frame" hidden><div class="grid" id="frames"></div></div>
-   <div class="pane" id="p-photo" hidden><div class="grid" id="filters"></div><p>Not happy with one? Swap just that shot.</p><div class="row" id="redo"></div><input class="file" id="one" type="file" accept="image/*" aria-label="Replace one shot" tabindex="-1"></div>
+   <div class="pane" id="p-photo" hidden><p>Pick a photo, then its filter.</p><div class="row" id="which"></div><div class="grid" id="filters"></div><p>Not happy with one? Swap just that photo.</p><div class="row" id="redo"></div><input class="file" id="one" type="file" accept="image/*" aria-label="Replace one shot" tabindex="-1"></div>
    <div class="pane" id="p-note" hidden><label for="note">Secret note on the back<textarea id="note" rows="4" maxlength="180" placeholder="To you, from me..."></textarea></label><button id="turnover">Flip the strip</button></div>
    <div class="pane" id="p-event" hidden><p>Choose what shows at the bottom of your strip.</p><div class="two"><button id="ttog" aria-pressed="true">Title: shown</button><button id="dtog" aria-pressed="true">Date: shown</button></div><label for="ename">Change the title<input type="text" id="ename" maxlength="26" placeholder="Your names, event or org"></label><div class="row"><label class="btn" for="logo">Add logo<input class="file" id="logo" type="file" accept="image/*"></label><button id="nologo">Remove logo</button></div></div>
    <div class="save"><p>More ways to save</p>
@@ -299,7 +300,7 @@ function filter(c,f,x,y,w,h){
  c.restore()}
 
 /* ---------- STATE ---------- */
-let shots=[null,null,null,null],clips=[null,null,null,null],friend=null,bag=[0,4,7],stk=[],hist=[],sel=-1,frame=0,filt=0,prop=0,role='a',code='',logo=null,src='demo',face='user',stream=null,run=0,mute=false,oneAt=0;
+let shots=[null,null,null,null],clips=[null,null,null,null],friend=null,bag=[0,4,7],stk=[],hist=[],sel=-1,frame=0,filt=0,filts=[0,0,0,0],which=-1,prop=0,role='a',code='',logo=null,src='demo',face='user',stream=null,run=0,mute=false,oneAt=0;
 const duo=()=>$('mode').value==='duo';
 const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
 const say=t=>{$('say').textContent=t;$('say2').textContent=t};
@@ -325,7 +326,7 @@ function render(c,o={}){
   c.save();rr(c,PX,y,PW,PH,3);c.clip();
   const im=o.live&&clips[i]?.length?clips[i][Math.floor(t*clips[i].length)%clips[i].length]:shots[i];
   if(im){cover(c,im,PX,y,PW,PH,o.live&&!clips[i]?1.04+.04*Math.sin(t*6.283):1);
-   filter(c,FILTERS[filt],PX,y,PW,PH)}
+   filter(c,FILTERS[filts[i]],PX,y,PW,PH)}
   else{c.fillStyle='#f6d5d3';c.fillRect(PX,y,PW,PH);put(c,5,W/2,y+140,150);c.fillStyle=RED;c.textAlign='center';c.font='30px "Archivo Narrow",Arial';c.fillText("saved for a friend's shot",W/2,y+260)}
   c.restore()}
  const text=titleOn||dateOn||logo;if(f.plate&&text){c.fillStyle=f.plate;rr(c,PX,1590,PW,180,3);c.fill()}
@@ -419,13 +420,13 @@ async function shoot(list){
   for(let s=+$('secs').value;s>0;s--){$('count').textContent=s;beep(660);
    if(s>1)await wait(900);else for(let k=0;k<12;k++){await wait(75);if(run!==me)return;clip.push(frameOf(330,230))}
    if(run!==me)return}
-  $('count').textContent='';click();shots[i]=frameOf(1056,736);clips[i]=clip;
+  $('count').textContent='';click();shots[i]=frameOf(1056,736);filts[i]=filt;clips[i]=clip;
   $('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');lamps(n+1);await wait(700);if(run!==me)return}
  idle();develop(list.length>1)}
 const mine=()=>duo()?(role==='b'?[2,3]:[0,1]):[0,1,2,3];
 const theirs=()=>role==='b'?[0,1]:[2,3];
-const place=()=>{if(friend)theirs().forEach((n,i)=>{shots[n]=friend[i];clips[n]=null})};
-function clear(){shots=[null,null,null,null];clips=[null,null,null,null];if(duo())place()}
+const place=()=>{if(friend)theirs().forEach((n,i)=>{shots[n]=friend[i];clips[n]=null;filts[n]=0})};
+function clear(){filts=[filt,filt,filt,filt];which=-1;shots=[null,null,null,null];clips=[null,null,null,null];if(duo())place()}
 async function load(file){const u=URL.createObjectURL(file),im=new Image;im.src=u;try{await im.decode();return im}catch{throw Error('That picture could not be opened. Try a JPG or PNG.')}}
 async function useFiles(files){if(!files.length)return;audio();try{const ims=await Promise.all([...files].slice(0,4).map(load));clear();src='file';mine().forEach((i,n)=>shots[i]=snap(ims[n%ims.length]));say(ims.length<mine().length?'Fewer photos than spaces, so some repeat. Swap them under Photos.':'');develop(true)}catch(e){say(e.message)}}
 function show(v){$('booth').hidden=v!=='booth';$('room').hidden=v!=='room';scrollTo(0,0)}
@@ -462,13 +463,16 @@ function candies(){$('candies').replaceChildren(...CANDY.map((c,k)=>el('button',
 function jars(){$('jars').replaceChildren(...CANDY.slice(0,8).map((c,k)=>{return el('button',{className:'jar',onclick(){audio();if(bag.length>=12)return say('Your bag is full. Tap a candy in it to take one out.');say('');bag.push(k);beep(500+k*60,.1);bagged()}},pic(k),c.name)}))}
 function bagged(){$('bag').replaceChildren(...(bag.length?bag.map((k,n)=>{const b=el('button',{onclick(){bag.splice(n,1);bagged()}},pic(k));b.setAttribute('aria-label','Take out '+CANDY[k].name);return b}):['Your bag is empty.']))}
 function choose(box,items,get,set){const go=()=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===get()));box.replaceChildren(...items.map((n,i)=>{const b=el('button',{onclick(){set(i);go();paint()}});b.append(...n);return b}));go()}
-function redoButtons(){$('redo').replaceChildren(...mine().map(i=>el('button',{textContent:'Shot '+(i+1),onclick(){if(src==='camera')shoot([i]);else{oneAt=i;$('one').click()}}})))}
 const TABS={candy:'Candy',frame:'Frames',photo:'Photos',note:'Secret note',event:'Title & logo'};
+function redoButtons(){whichButtons();$('redo').replaceChildren(...mine().map(i=>el('button',{textContent:'Photo '+(i+1),onclick(){if(src==='camera'){filt=filts[i];marks();shoot([i])}else{oneAt=i;$('one').click()}}})))}
 const tab=t=>{for(const k in TABS){$('p-'+k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)}if(t!=='note')$('flip').classList.remove('f')};
 for(const k in TABS){const b=el('button',{id:'t-'+k,textContent:TABS[k],onclick:()=>tab(k)});b.setAttribute('role','tab');$('tabs').append(b)}tab('candy');
 $('deck').append(...Object.keys(DECKS).map(d=>new Option(d,d)));
 candies();jars();bagged();
-choose($('filters'),FILTERS.map(f=>[f.n]),()=>filt,i=>filt=i);
+const same=()=>{const m=mine().map(i=>filts[i]);return m.every(x=>x===m[0])?m[0]:-1};
+const fmarks=()=>{[...$('which').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===which));const on=which<0?same():filts[which];[...$('filters').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===on))};
+function whichButtons(){if(!mine().includes(which))which=-1;$('which').replaceChildren(...[-1,...mine()].map(i=>{const b=el('button',{textContent:i<0?'All':i+1,onclick(){which=i;fmarks()}});b.dataset.i=i;b.setAttribute('aria-label',i<0?'All photos':'Photo '+(i+1));return b}));fmarks()}
+choose($('filters'),FILTERS.map(f=>[f.n]),()=>-1,i=>{for(const n of which<0?mine():[which])filts[n]=i});$('filters').addEventListener('click',()=>fmarks());
 
 /* ---------- BUTTONS ---------- */
 $('start').onclick=()=>{clear();shoot(mine())};
@@ -504,16 +508,15 @@ async function give(blob,name){
 const png=k=>new Promise(r=>k.toBlob(r,'image/png'));
 $('save').onclick=async()=>{const k=canvas(W*2,H*2);render(k.getContext('2d'));await give(await png(k),'kendi-strip.png');saved=true};
 $('saveback').onclick=async()=>{backside();give(await png($('back')),'kendi-note.png')};
-const halfBlob=()=>{const k=canvas(1056,1472),c=k.getContext('2d');mine().forEach((n,i)=>c.drawImage(shots[n],0,736*i));return new Promise(r=>k.toBlob(r,'image/jpeg',.9))};
+const halfBlob=()=>{const k=canvas(1056,1472),c=k.getContext('2d');mine().forEach((n,i)=>{c.drawImage(shots[n],0,736*i);filter(c,FILTERS[filts[n]],0,736*i,1056,736)});return new Promise(r=>k.toBlob(r,'image/jpeg',.9))};
 $('half').onclick=async()=>give(await halfBlob(),'kendi-half.jpg');
 $('gif').onclick=async()=>{const b=$('gif');b.disabled=true;say('Making your GIF...');try{
  const{GIFEncoder,quantize,applyPalette}=await import('./vendor/gifenc.esm.js');
  const w=360,h=1080,k=canvas(w,h),c=k.getContext('2d',{willReadFrequently:true}),g=GIFEncoder();
  for(let i=0;i<12;i++){render(c,{live:true,t:i/12});const d=c.getImageData(0,0,w,h).data,p=quantize(d,256);g.writeFrame(applyPalette(d,p),w,h,{palette:p,delay:110});await wait(0)}
  g.finish();say('');await give(new Blob([g.bytes()],{type:'image/gif'}),'kendi-moving-strip.gif');saved=true}catch{say('The GIF could not be made. Try again.')}b.disabled=false};
-const marks=()=>{[...$('lfilt').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===filt));[...$('lprop').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===prop));[...$('filters').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===filt))};
+const marks=()=>{[...$('lfilt').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===filt));[...$('lprop').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===prop))};
 $('lprop').append(...PROPS.map((p,i)=>el('button',{onclick(){prop=i;say('');marks();if(!prop)note('');if(prop&&stream)watch()}},...(p.chip?[(()=>{const k=canvas(128,90);p.chip(k.getContext('2d'));return k})()]:p.src?[el('img',{src:p.src,alt:''})]:p.pic==null?[]:[pic(p.pic)]),p.n)));
-$('filters').addEventListener('click',()=>marks());
 
 /* ---------- FRIEND LINKS (Supabase) ---------- */
 const API='https://nvetevfkpaebautvyenb.supabase.co/functions/v1/kendi-booth',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im52ZXRldmZrcGFlYmF1dHZ5ZW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjgyMzcsImV4cCI6MjExMjY0NDIzN30.OKoTjvTh5EF_5JoVmStOZfy2XaldnnlGwcFLsMSMpao';
