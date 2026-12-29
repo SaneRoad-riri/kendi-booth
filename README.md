@@ -2,6 +2,10 @@
 
 An online photobooth: four shots, live filters, face try-ons, candy stickers and two-place strips.
 
+| Open | Filter | Try on | Strip | Save |
+|---|---|---|---|---|
+| ![Home](docs/1-home.jpg) | ![Live filters](docs/2-live-filters.jpg) | ![Try-ons](docs/3-try-on.jpg) | ![Strip](docs/4-strip.jpg) | ![Save](docs/5-save-share.jpg) |
+
 - `index.html`: the whole site (no build step). Look for the CANDY, DECKS, FRAMES, FILTERS and PROPS lists to change things.
 - `art.js`: the 3D artwork. Swap any picture for your own PNG or WebP data URI.
 - `vendor/`: face-api (MIT), gifenc (MIT), qrcode-generator (MIT).
