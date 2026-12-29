@@ -106,8 +106,9 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
      <label class="btn" for="up">Use my photos<input class="file" id="up" type="file" accept="image/*" multiple></label>
      <button id="demo">Try a sample</button>
     </div>
+    <button class="ptog" aria-pressed="true">Prompts: on</button>
     <div class="two">
-     <label class="f">Pose cards<select id="deck"></select></label>
+     <label class="f">Pose prompts<select id="deck"></select></label>
      <label class="f">Who's in the strip<select id="mode"><option value="solo">Solo booth</option><option value="duo">Two places</option></select></label>
     </div>
    </div>
@@ -116,6 +117,7 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
     <div class="pick"><span>Filter</span><div class="chips" id="lfilt"></div></div>
     <div class="pick"><span>Try on</span><div class="chips" id="lprop"></div></div>
     <div class="two"><button id="swap">Turn camera</button><button id="stop">Stop</button></div>
+    <button class="ptog" aria-pressed="true">Prompts: on</button>
     <label class="f">Countdown<select id="secs"><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="10">10 seconds</option></select></label>
    </div>
    <p id="say" role="status"></p>
@@ -137,9 +139,13 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
 .flip canvas{display:block;width:100%;height:auto;box-shadow:0 14px 34px #3a000c40;transition:transform .55s;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #back{position:absolute;inset:0;transform:rotateY(180deg);pointer-events:none}
 .flip.f #strip{transform:rotateY(-180deg)}.flip.f #back{transform:none}
-.print{animation:pr 3.2s steps(26) both}
-@keyframes pr{from{transform:translateY(-101%)}to{transform:none}}
-.tools{padding-top:34px;display:grid;gap:18px}
+.load{transform:translate3d(0,-101%,0)}
+.print{animation:pr 2.6s both;will-change:transform}
+@keyframes pr{0%{transform:translate3d(0,-101%,0);animation-timing-function:cubic-bezier(.35,.1,.25,1)}86%{transform:translate3d(0,.9%,0);animation-timing-function:ease-in-out}100%{transform:none}}
+.print~*{pointer-events:none}
+.rise .tools{animation:rise .7s .5s both ease-out}
+@keyframes rise{from{opacity:0}}
+.tools{position:relative;z-index:4;padding-top:34px;display:grid;gap:18px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px}
 .tabs button{flex:1 1 auto;padding:8px 14px}
 .tabs [aria-selected=true]{background:var(--red);color:var(--cream);border-color:var(--red)}
@@ -152,8 +158,9 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
 .pane label{display:grid;gap:5px}
 .pane label.btn{display:inline-flex}
 .save{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.save .main{grid-column:1/-1;min-height:62px;font-size:23px}
-@media(max-width:720px){.desk{grid-template-columns:minmax(0,1fr);gap:8px}.out{max-width:280px;margin-inline:auto;width:100%}}
+.save p{grid-column:1/-1}
+.bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bar button{min-height:60px;font-size:20px;padding-inline:8px}
+@media(max-width:720px){.bar{position:fixed;inset:auto 0 0;z-index:8;padding:10px 14px;background:var(--cream);border-top:1.5px solid var(--red)}#room{padding-bottom:84px}.desk{grid-template-columns:minmax(0,1fr);gap:8px}.out{max-width:280px;margin-inline:auto;width:100%}}
 </style>
 <section id="room" hidden>
  <div class="slot"></div>
@@ -161,6 +168,7 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
   <div class="out"><div class="flip" id="flip"><canvas id="strip" width="600" height="1800" tabindex="0" aria-label="Your photo strip. Drag candies to move them; arrow keys move the selected one."></canvas><canvas id="back" width="600" height="1800" aria-label="Back of the strip with your note"></canvas></div></div>
   <div class="tools">
    <h2>Freshly picked</h2>
+   <div class="bar"><button id="again"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg>Take new photos</button><button class="main" id="save">Save strip</button></div>
    <div class="tabs" id="tabs" role="tablist"></div>
    <div class="pane" id="p-candy">
     <p>Tap a candy to drop it on, then drag it around.</p>
@@ -172,10 +180,9 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
    <div class="pane" id="p-photo" hidden><div class="grid" id="filters"></div><p>Not happy with one? Swap just that shot.</p><div class="row" id="redo"></div><input class="file" id="one" type="file" accept="image/*" aria-label="Replace one shot" tabindex="-1"></div>
    <div class="pane" id="p-note" hidden><label for="note">Secret note on the back<textarea id="note" rows="4" maxlength="180" placeholder="To you, from me..."></textarea></label><button id="turnover">Flip the strip</button></div>
    <div class="pane" id="p-event" hidden><p>Running a booth for an org or a party? Put its name and logo at the bottom of every strip.</p><label for="ename">Event name<input type="text" id="ename" maxlength="26" placeholder="Name of your event"></label><div class="row"><label class="btn" for="logo">Add logo<input class="file" id="logo" type="file" accept="image/*"></label><button id="nologo">Remove logo</button></div></div>
-   <div class="save">
-    <button class="main" id="save">Save strip</button>
+   <div class="save"><p>More ways to save</p>
     <button id="gif">Save moving GIF</button><button id="saveback">Save the back</button>
-    <button id="half">Save my half to send</button><button id="again">New strip</button>
+    <button id="half">Save my half to send</button>
    </div>
    <div class="pane" id="link" hidden>
     <p id="linkmsg"></p>
@@ -195,8 +202,9 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
 .duo{position:relative;max-width:520px;margin:auto;width:100%}.duo img{display:block;width:100%;height:auto}
 footer{background:var(--red);color:var(--cream);padding:40px 20px;text-align:center;font-size:20px}
 footer p{max-width:36em;margin:auto}
-#show{border:1.5px solid var(--ink);border-radius:2px;background:var(--cream);color:var(--red);padding:18px;max-width:min(92vw,420px);text-align:center}
-#show::backdrop{background:#260007cc}
+.dlg{border:1.5px solid var(--ink);border-radius:2px;background:var(--cream);color:var(--red);padding:18px;max-width:min(92vw,420px);text-align:center}
+#ask .two{margin-top:16px}
+.dlg::backdrop{background:#260007cc}
 #show img{display:block;max-height:58vh;max-width:100%;margin:12px auto}
 @media(max-width:720px){#far .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -209,7 +217,8 @@ footer p{max-width:36em;margin:auto}
 </section>
 </main>
 <footer><img class="bow" alt="" style="width:120px"><p>Your photos stay in your browser unless you make a friend link. Friend link photos are deleted after 24 hours, or as soon as either of you taps delete. Save your strip before you close the page.</p></footer>
-<dialog id="show"><p id="showmsg"></p><img id="showimg" alt="Your finished picture"><button class="main" id="sharef" hidden>Save to Photos or share</button> <button id="closeshow">Close</button></dialog>
+<dialog id="ask" class="dlg"><p>Your strip isn't saved yet. If you take new photos, this one will be gone.</p><div class="two"><button id="stay">Keep this strip</button><button class="main" id="fresh">Take new photos</button></div></dialog>
+<dialog id="show" class="dlg"><p id="showmsg"></p><img id="showimg" alt="Your finished picture"><button class="main" id="sharef" hidden>Save to Photos or share</button> <button id="closeshow">Close</button></dialog>
 
 <script src="art.js"></script>
 <script>
@@ -220,7 +229,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- CANDY: pictures live in art.js; swap any of them for your own ---------- */
 const CANDY=[['Cherry','cherry'],['Yema','yema'],['Pastillas','pastillas'],['Ube pop','ube'],['Gingerbread','ginger'],['Heart','heart'],['Mint','mint'],['Ribbon','ribbon']].map(([n,k])=>mk(n,ART[k]));
-const PAIR=mk('',ART.hero).img;$('pair').src=$('pair2').src=ART.hero;document.querySelectorAll('.bow').forEach(i=>i.src=ART.ribbon);
+const PAIR=mk('',ART.hero).img,EARS=mk('',ART.ears).img;$('pair').src=$('pair2').src=ART.hero;document.querySelectorAll('.bow').forEach(i=>i.src=ART.ribbon);
 function mk(name,src){const img=new Image;img.src=src;return{name,src,img}}
 
 /* ---------- POSE CARDS ---------- */
@@ -228,15 +237,14 @@ const DECKS={
  'Silly':['Act like you just smelled durian','Best fish face','Freeze mid-sneeze','You forgot the stove on','Smile with zero teeth','Pretend the camera owes you money'],
  'Student life':['Act like you just failed the quiz','Group mate went offline','Class is cancelled!','Code finally runs','Third coffee of the night','Pretend you read the module'],
  'Barkada':['Everyone point at the funniest one','Album cover, very serious','Someone is paying for lunch','Whisper the tea','Do the same face','Group hug, go!'],
- 'Sweethearts':['Half a heart each','Look at them, not the camera','Cheek to cheek','Fake a tiny argument','Forehead touch','Share one candy'],
- 'No cards':[]
+ 'Sweethearts':['Half a heart each','Look at them, not the camera','Cheek to cheek','Fake a tiny argument','Forehead touch','Share one candy']
 };
 
 /* ---------- FRAMES: paint(c) fills 600x1800; ink = footer text colour ---------- */
 const fill=(c,k)=>{c.fillStyle=k;c.fillRect(0,0,W,H)};
 const heart=(c,x,y,s,k)=>{c.fillStyle=k;c.beginPath();c.moveTo(x,y+s);c.bezierCurveTo(x-s*1.6,y-s*.2,x-s*.8,y-s*1.2,x,y-s*.3);c.bezierCurveTo(x+s*.8,y-s*1.2,x+s*1.6,y-s*.2,x,y+s);c.fill()};
 const star=(c,x,y,r,k)=>{c.fillStyle=k;c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,q=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.fill()};
-const put=(c,k,x,y,s,r=0)=>{const im=k<0?PAIR:CANDY[k].img;c.save();c.translate(x,y);c.rotate(r);c.drawImage(im,-s/2,-s/2*im.height/im.width,s,s*im.height/im.width);c.restore()};
+const put=(c,k,x,y,s,r=0)=>{const im=k.src?k:k<0?PAIR:CANDY[k].img;c.save();c.translate(x,y);c.rotate(r);c.drawImage(im,-s/2,-s/2*im.height/im.width,s,s*im.height/im.width);c.restore()};
 const RED='#7d0019',CR='#fffbf0';
 const FRAMES=[
  {name:'Ribbon',ink:RED,paint(c){fill(c,CR);c.strokeStyle=RED;c.lineWidth=3;c.strokeRect(12,12,W-24,H-24)},top(c){put(c,7,W/2,1562,190)}},
@@ -253,6 +261,9 @@ const grain=(()=>{const k=document.createElement('canvas');k.width=k.height=200;
 const soft=document.createElement('canvas');soft.width=66;soft.height=46;
 const FILTERS=[
  {n:'Natural'},
+ {n:'Digicam 2005',pop:.45,flash:.42,ops:[['soft-light','#8fb8ff',.3]],grain:.12,edge:.22,stamp:1},
+ {n:'Fisheye',fish:1,pop:.2},
+ {n:'Soft pastel',glow:.32,ops:[['saturation','#808080',.18],['screen','#4a3440',.55],['soft-light','#ffe1ec',.45]]},
  {n:'Cherry',ops:[['soft-light','#c4002e',.5],['screen','#2c0009',.6]]},
  {n:'Dreamy',glow:.5,ops:[['soft-light','#ffd9d2',.4]]},
  {n:'Pink candy',glow:.2,ops:[['soft-light','#ff5c8a',.5],['screen','#3a0a1c',.5]]},
@@ -261,12 +272,30 @@ const FILTERS=[
  {n:'Y2K blue',glow:.25,ops:[['soft-light','#3f7dff',.45],['screen','#101f4a',.55]]},
  {n:'Golden hour',ops:[['soft-light','#ff9b2f',.5],['screen','#3a1600',.4]],edge:.2}
 ];
+/* fisheye runs on the graphics chip, so it stays smooth */
+const lens=(()=>{let gl,k,src,loc;return(im,sx,sy,sw,sh)=>{
+ if(gl===null)return null;
+ if(!gl){k=document.createElement('canvas');src=document.createElement('canvas');gl=k.getContext('webgl');if(!gl)return gl=null;
+  const sh=(t,s)=>{const q=gl.createShader(t);gl.shaderSource(q,s);gl.compileShader(q);return q},p=gl.createProgram();
+  gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(p,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D t;uniform float q;void main(){vec2 p=(v-.5)*vec2(q*2.,2.);float r=length(p)/1.2;vec2 s=p*(.64+.36*r*r);vec3 c=texture2D(t,vec2(s.x/q,s.y)*.5+.5).rgb;c*=1.-.35*smoothstep(.6,1.,r);gl_FragColor=vec4(mix(c,vec3(.11,.02,.03),smoothstep(.985,1.,r)),1.);}'));
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return gl=null;gl.useProgram(p);loc=gl.getUniformLocation(p,'q');
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.bindAttribLocation(p,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(p,'a'),2,gl.FLOAT,false,0,0);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true)}
+ if(gl.isContextLost()){gl=undefined;return null}
+ const w=Math.max(1,Math.round(sw)),h=Math.max(1,Math.round(sh));if(k.width!==w||k.height!==h){k.width=src.width=w;k.height=src.height=h}
+ src.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,w,h);gl.viewport(0,0,w,h);gl.uniform1f(loc,w/h);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return k}})();
+const stamp=()=>{const d=new Date,z=n=>String(n).padStart(2,'0');return`'${z(d.getFullYear()%100)} ${z(d.getMonth()+1)} ${z(d.getDate())}`};
 function filter(c,f,x,y,w,h){
- if(!f.ops)return;c.save();const m=c.getTransform();
+ if(f.n==='Natural')return;c.save();const m=c.getTransform(),self=[c.canvas,x*m.a+m.e,y*m.d+m.f,w*m.a,h*m.d];
+ if(f.fish){const k=lens(...self);if(k)c.drawImage(k,x,y,w,h)}
+ if(f.pop){c.globalCompositeOperation='soft-light';c.globalAlpha=f.pop;c.drawImage(...self,x,y,w,h)}
+ if(f.flash){c.globalCompositeOperation='screen';c.globalAlpha=f.flash;const g=c.createRadialGradient(x+w/2,y+h*.45,0,x+w/2,y+h*.45,w*.5);g.addColorStop(0,'#fff');g.addColorStop(.5,'#9aa');g.addColorStop(1,'#000');c.fillStyle=g;c.fillRect(x,y,w,h)}
  if(f.glow){soft.getContext('2d').drawImage(c.canvas,x*m.a+m.e,y*m.d+m.f,w*m.a,h*m.d,0,0,66,46);c.globalCompositeOperation='screen';c.globalAlpha=f.glow;c.imageSmoothingQuality='high';c.drawImage(soft,x,y,w,h)}
- for(const[o,k,a]of f.ops){c.globalCompositeOperation=o;c.globalAlpha=a;c.fillStyle=k;c.fillRect(x,y,w,h)}
+ for(const[o,k,a]of f.ops||[]){c.globalCompositeOperation=o;c.globalAlpha=a;c.fillStyle=k;c.fillRect(x,y,w,h)}
  if(f.grain){c.globalCompositeOperation='overlay';c.globalAlpha=f.grain;for(let i=x;i<x+w;i+=200)for(let j=y;j<y+h;j+=200){const a=Math.min(200,x+w-i),b=Math.min(200,y+h-j);c.drawImage(grain,0,0,a,b,i,j,a,b)}}
  if(f.edge){c.globalCompositeOperation='multiply';c.globalAlpha=f.edge;const g=c.createRadialGradient(x+w/2,y+h/2,h*.35,x+w/2,y+h/2,w*.68);g.addColorStop(0,'#fff');g.addColorStop(1,'#1c0508');c.fillStyle=g;c.fillRect(x,y,w,h)}
+ if(f.stamp){c.globalCompositeOperation='source-over';c.globalAlpha=.95;c.font=`600 ${w*.055}px "Archivo Narrow",Arial`;c.textAlign='right';c.textBaseline='alphabetic';c.fillStyle='#ff9a2e';c.shadowColor='#ff4d00';c.shadowBlur=w*m.a*.012;c.fillText(stamp(),x+w*.955,y+h*.93)}
  c.restore()}
 
 /* ---------- STATE ---------- */
@@ -279,7 +308,7 @@ const say=t=>{$('say').textContent=t;$('say2').textContent=t};
 let ac;const audio=()=>{try{ac??=new(window.AudioContext||webkitAudioContext);ac.resume()}catch{}};
 function beep(f,d=.12,v=.12,type='triangle',at=0){if(mute||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
 const click=()=>{beep(1700,.04,.2,'square');beep(500,.07,.18,'square',.06)};
-const whirr=()=>{for(let i=0;i<26;i++)beep(i%2?150:185,.09,.06,'sawtooth',i*.123);beep(1040,.5,.15,'sine',3.3)};
+const whirr=()=>{for(let i=0;i<26;i++)beep(i%2?150:185,.09,.06,'sawtooth',i*.086);beep(1040,.5,.15,'sine',2.35)};
 
 /* ---------- SAMPLE SHOTS ---------- */
 const SAMPLE=[['#f6d5d3',[[-1,528,400,700]]],['#7d0019',[[4,420,400,600,-.1],[7,390,120,250,-.1],[6,800,420,400]]],['#fffbf0',[[4,330,410,520,-.12],[4,720,410,520,.12],[5,528,150,170]]],['#e9b44a',[[4,470,430,640,.08],[0,760,300,330,.2]]]];
@@ -307,7 +336,7 @@ function render(c,o={}){
  stk.forEach((s,i)=>{c.save();c.translate(s.x,s.y);c.rotate(s.r+(o.live?Math.sin((t+i*.23)*6.283)*.13:0));c.drawImage(CANDY[s.k].img,-s.s/2,-s.s/2,s.s,s.s);
   if(o.sel&&i===sel){c.strokeStyle='#4a35d8';c.lineWidth=5;c.setLineDash([12,9]);c.strokeRect(-s.s/2-6,-s.s/2-6,s.s+12,s.s+12)}c.restore()});
  c.restore()}
-let raf=0;const paint=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{render($('strip').getContext('2d'),{sel:true});backside()})};
+let raf=0,saved=false;const paint=()=>{saved=false;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{render($('strip').getContext('2d'),{sel:true});backside()})};
 function backside(){const c=$('back').getContext('2d');fill(c,CR);c.strokeStyle=RED;c.lineWidth=3;c.strokeRect(26,26,W-52,H-52);
  CANDY.slice(0,8).forEach((k,i)=>c.drawImage(k.img,56+i%4*128,1530+(i>3?115:0),104,104));
  c.fillStyle=RED;c.textAlign='center';c.font='150px '+SCR;c.fillText('Secret',W/2,205);
@@ -317,12 +346,21 @@ function backside(){const c=$('back').getContext('2d');fill(c,CR);c.strokeStyle=
 /* ---------- FACE PROPS: found on this device, nothing is sent anywhere ---------- */
 const PROPS=[
  {n:'None'},
+ {n:'Cat ears',src:ART.ears,draw:(c,f)=>at(c,EARS,f,0,-1.72,3)},
+ {n:'Blush',chip(c){c.fillStyle='#f3cdb8';c.beginPath();c.arc(64,48,42,0,7);c.fill();c.fillStyle='#3a1510';for(const x of[46,82]){c.beginPath();c.arc(x,40,4,0,7);c.fill()}rosy(c,{x:64,y:40,d:36,a:0})},draw:(c,f)=>rosy(c,f)},
  {n:'Ribbon',pic:7,draw:(c,f)=>at(c,7,f,0,-1.5,2.7)},
  {n:'Cherries',pic:0,draw(c,f){for(const e of[f.jl,f.jr])put(c,0,e[0],e[1]+f.d*.62,f.d*.95)}},
  {n:'Heart cheeks',pic:5,draw(c,f){at(c,5,f,-.72,.62,.42);at(c,5,f,.72,.62,.42)}},
  {n:'Candy crown',pic:3,draw(c,f){[[2,-1.25,-1.02,-.7],[1,-.66,-1.5,-.3],[4,0,-1.7,0],[3,.66,-1.53,.3],[6,1.25,-1.02,.6]].forEach(([k,x,y,a])=>at(c,k,f,x,y,1.05,a))}},
  {n:'Cookie pal',pic:4,draw:(c,f)=>at(c,4,f,1.75,1.05,1.7,.12)}
 ];
+/* blush + freckles: multiply tints light skin, screen keeps the rose visible on deep skin */
+const DOTS=Array.from({length:34},(_,i)=>{const q=Math.sin(i*127.1)*43758.5,w=Math.sin(i*311.7)*24634.6,a=q-Math.floor(q),b=w-Math.floor(w);return[(a-.5)*1.9,.42+b*.36+Math.abs(a-.5)*.12,.011+b*.011]});
+function rosy(c,f){c.save();c.translate(f.x,f.y);c.rotate(f.a);c.scale(f.d,f.d);
+ const puff=(x,y,rx,ry,k,a)=>{c.save();c.translate(x,y);c.scale(rx,ry);const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,k);g.addColorStop(.45,k+'99');g.addColorStop(1,k+'00');c.globalAlpha=a;c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()};
+ for(const[o,k,a]of[['multiply','#ff6f88',.6],['screen','#8f1838',.34]]){c.globalCompositeOperation=o;for(const e of[-1,1])puff(e*.66,.62,.52,.36,k,a);puff(0,.6,.34,.17,k,a*.55)}
+ c.globalCompositeOperation='multiply';c.globalAlpha=.5;c.fillStyle='#8a4028';for(const[x,y,q]of DOTS){c.beginPath();c.arc(x,y,q,0,7);c.fill()}
+ c.restore()}
 const at=(c,k,f,x,y,s,a=0)=>{const q=Math.cos(f.a),z=Math.sin(f.a);put(c,k,f.x+(x*q-y*z)*f.d,f.y+(x*z+y*q)*f.d,s*f.d,f.a+a)};
 let faces=[],seen=[],finder=null,watching=false;
 const note=t=>{$('pill').hidden=!t;$('pill').textContent=t||''};
@@ -361,6 +399,9 @@ async function openCam(){stopCam();const s=await navigator.mediaDevices.getUserM
 let want=null;
 const busy=b=>{$('booth').classList.toggle('live',b);$('idle').hidden=b;$('busy').hidden=!b};
 function idle(){run=0;want?.();want=null;$('go').hidden=true;stopCam();busy(false);$('count').textContent='';$('card').hidden=true;lamps(0)}
+let prompts=true;try{prompts=localStorage.getItem('prompts')!=='off'}catch{}
+const ptog=()=>{document.querySelectorAll('.ptog').forEach(b=>{b.textContent='Prompts: '+(prompts?'on':'off');b.setAttribute('aria-pressed',prompts)});$('deck').disabled=!prompts};
+document.querySelectorAll('.ptog').forEach(b=>b.onclick=()=>{prompts=!prompts;try{localStorage.setItem('prompts',prompts?'on':'off')}catch{}ptog()});ptog();
 const lamps=n=>[...$('lamps').children].forEach((e,i)=>e.classList.toggle('on',i<n));
 async function shoot(list){
  audio();const me=run=Date.now(),v=$('vid');show('booth');busy(true);$('card').hidden=false;$('card').textContent='Asking for your camera...';
@@ -370,7 +411,7 @@ async function shoot(list){
  if(run!==me){return stopCam()}
  src='camera';say('');$('card').hidden=true;$('go').hidden=false;$('go').textContent=list.length>1?'Take my shots':'Retake this shot';await new Promise(r=>want=r);if(run!==me)return;$('go').hidden=true;scrollTo({top:0,behavior:'smooth'});const deck=[...DECKS[$('deck').value]].sort(()=>Math.random()-.5);
  for(let n=0;n<list.length;n++){const i=list[n];lamps(n);
-  $('card').hidden=false;$('card').textContent=deck.length?deck[n%deck.length]:`Shot ${n+1} of ${list.length}`;await wait(2300);if(run!==me)return;
+  $('card').hidden=false;$('card').textContent=prompts?deck[n%deck.length]:`Shot ${n+1} of ${list.length}`;await wait(prompts?2300:1100);if(run!==me)return;
   $('card').hidden=true;const clip=[];
   for(let s=+$('secs').value;s>0;s--){$('count').textContent=s;beep(660);
    if(s>1)await wait(900);else for(let k=0;k<12;k++){await wait(75);if(run!==me)return;clip.push(frameOf(330,230))}
@@ -388,8 +429,12 @@ function show(v){$('booth').hidden=v!=='booth';$('room').hidden=v!=='room';scrol
 const SPOT=[[100,400],[500,790],[100,1180],[500,405],[100,790],[500,1180],[500,95],[100,1540],[300,1175],[500,1540],[300,400],[100,95]];
 function develop(fresh){
  if(fresh){stk=bag.map((k,n)=>({k,x:SPOT[n][0],y:SPOT[n][1],s:170,r:(n%2?.2:-.2)}));hist=[];sel=-1;$('flip').classList.remove('f')}
- show('room');$('half').hidden=!duo();if(fresh)resetLink();linkUI();redoButtons();paint();
- if(fresh){const f=$('flip');f.classList.remove('print');void f.offsetWidth;if(!calm){f.classList.add('print');whirr()}}}
+ const f=$('flip');f.classList.remove('print');f.classList.toggle('load',fresh&&!calm);$('room').classList.toggle('rise',fresh);
+ show('room');$('half').hidden=!duo();if(fresh)resetLink();linkUI();redoButtons();saved=false;
+ /* draw everything first, then move it: nothing heavy happens while the strip slides */
+ render($('strip').getContext('2d'),{sel:true});backside();
+ if(fresh&&!calm)requestAnimationFrame(()=>requestAnimationFrame(()=>{f.classList.replace('load','print');whirr()}))}
+$('flip').addEventListener('animationend',()=>$('flip').classList.remove('print'));
 
 /* ---------- STICKERS ---------- */
 const keep=()=>{hist.push(JSON.stringify(stk));if(hist.length>60)hist.shift()};
@@ -441,7 +486,9 @@ $('mode').onchange=()=>{if(!duo()){friend=null;role='a';$('guest').hidden=true}}
 const split=im=>[0,1].map(i=>{const k=canvas(1056,736);k.getContext('2d').drawImage(im,0,im.height/2*i,im.width,im.height/2,0,0,1056,736);return k});
 $('note').oninput=()=>{$('flip').classList.add('f');paint()};$('ename').oninput=paint;$('ename').onchange=paint;
 $('turnover').onclick=()=>$('flip').classList.toggle('f');
-$('again').onclick=()=>{resetLink();code='';role='a';friend=null;linkOn=false;$('guest').hidden=true;$('mode').value='solo';show('booth');say('')};
+const startOver=()=>{const cam=src==='camera';resetLink();code='';role='a';friend=null;linkOn=false;$('guest').hidden=true;$('mode').value='solo';show('booth');say('');if(cam)$('start').click()};
+$('again').onclick=()=>saved?startOver():$('ask').showModal();
+$('stay').onclick=()=>$('ask').close();$('fresh').onclick=()=>{$('ask').close();startOver()};
 $('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',mute)};
 $('closeshow').onclick=()=>$('show').close();
 
@@ -452,7 +499,7 @@ async function give(blob,name){
  $('sharef').hidden=!can;$('sharef').onclick=()=>navigator.share({files:[f]}).catch(()=>{});
  $('showimg').src=u;$('showmsg').textContent=can?'Your picture is ready.':'Saved to your downloads.';$('show').showModal()}
 const png=k=>new Promise(r=>k.toBlob(r,'image/png'));
-$('save').onclick=async()=>{const k=canvas(W*2,H*2);render(k.getContext('2d'));give(await png(k),'kendi-strip.png')};
+$('save').onclick=async()=>{const k=canvas(W*2,H*2);render(k.getContext('2d'));await give(await png(k),'kendi-strip.png');saved=true};
 $('saveback').onclick=async()=>{backside();give(await png($('back')),'kendi-note.png')};
 const halfBlob=()=>{const k=canvas(1056,1472),c=k.getContext('2d');mine().forEach((n,i)=>c.drawImage(shots[n],0,736*i));return new Promise(r=>k.toBlob(r,'image/jpeg',.9))};
 $('half').onclick=async()=>give(await halfBlob(),'kendi-half.jpg');
@@ -460,9 +507,9 @@ $('gif').onclick=async()=>{const b=$('gif');b.disabled=true;say('Making your GIF
  const{GIFEncoder,quantize,applyPalette}=await import('./vendor/gifenc.esm.js');
  const w=360,h=1080,k=canvas(w,h),c=k.getContext('2d',{willReadFrequently:true}),g=GIFEncoder();
  for(let i=0;i<12;i++){render(c,{live:true,t:i/12});const d=c.getImageData(0,0,w,h).data,p=quantize(d,256);g.writeFrame(applyPalette(d,p),w,h,{palette:p,delay:110});await wait(0)}
- g.finish();say('');await give(new Blob([g.bytes()],{type:'image/gif'}),'kendi-moving-strip.gif')}catch{say('The GIF could not be made. Try again.')}b.disabled=false};
+ g.finish();say('');await give(new Blob([g.bytes()],{type:'image/gif'}),'kendi-moving-strip.gif');saved=true}catch{say('The GIF could not be made. Try again.')}b.disabled=false};
 const marks=()=>{[...$('lfilt').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===filt));[...$('lprop').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===prop));[...$('filters').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===filt))};
-$('lprop').append(...PROPS.map((p,i)=>el('button',{onclick(){prop=i;say('');marks();if(!prop)note('');if(prop&&stream)watch()}},...(p.pic==null?[]:[pic(p.pic)]),p.n)));
+$('lprop').append(...PROPS.map((p,i)=>el('button',{onclick(){prop=i;say('');marks();if(!prop)note('');if(prop&&stream)watch()}},...(p.chip?[(()=>{const k=canvas(128,90);p.chip(k.getContext('2d'));return k})()]:p.src?[el('img',{src:p.src,alt:''})]:p.pic==null?[]:[pic(p.pic)]),p.n)));
 $('filters').addEventListener('click',()=>marks());
 
 /* ---------- FRIEND LINKS (Supabase) ---------- */
@@ -488,7 +535,7 @@ $('sharel').hidden=!navigator.share;$('sharel').onclick=()=>navigator.share({tit
 $('wipe').onclick=async()=>{try{await call({action:'delete',code});clearInterval(poll);code='';linkOn=false;if(role==='b')sent=false;linkUI();say('Deleted. Nothing of yours is stored anymore.')}catch(e){say(e.message)}};
 async function openLink(){const m=location.hash.match(/^#r-([A-Za-z0-9]{20})$/);if(!m)return;code=m[1];role='b';say('Opening your friend\'s link...');try{if((await call({action:'status',code})).has_guest)throw Error('Someone already filled the other half.');friend=await getHalf('a');$('mode').value='duo';$('guest').hidden=false;say('')}catch(e){code='';role='a';friend=null;say(e.message)}history.replaceState(null,'',location.pathname)}
 
-const ready=Promise.all([document.fonts.load('60px "Pinyon Script"'),document.fonts.load('30px "Archivo Narrow"'),document.fonts.load('40px "Gochi Hand"'),PAIR.decode(),...CANDY.map(c=>c.img.decode())]).catch(()=>{});
+const ready=Promise.all([document.fonts.load('60px "Pinyon Script"'),document.fonts.load('30px "Archivo Narrow"'),document.fonts.load('40px "Gochi Hand"'),PAIR.decode(),EARS.decode(),...CANDY.map(c=>c.img.decode())]).catch(()=>{});
 ready.then(()=>{$('lfilt').append(...FILTERS.map((f,i)=>{const k=sample(0),t=canvas(128,90),c=t.getContext('2d');c.drawImage(k,0,0,128,90);filter(c,f,0,0,128,90);return el('button',{onclick(){filt=i;marks()}},t,f.n)}));marks();openLink();choose($('frames'),FRAMES.map(f=>{const k=canvas(180,132),c=k.getContext('2d');c.scale(.3,.3);f.paint(c);c.drawImage(sample(0),36,36,528,368);return[k,f.name]}),()=>frame,i=>frame=i);;paint()});
 }
 </script>
