@@ -32,6 +32,8 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
 <style>
 .top{display:flex;justify-content:space-between;align-items:center;padding-top:14px}
 .top button{border:0;padding-inline:0;background:none}
+.home{gap:6px;white-space:nowrap}.home img{width:38px;height:38px;object-fit:contain;margin:-4px 0;transition:transform .3s}.home:hover img{transform:rotate(-10deg)}
+.top .home{font-weight:600;font-size:20px}.home .hm,.live .home .nm{display:none}.live .home .hm{display:inline}
 .poster{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 56px;align-items:center;padding-bottom:48px}
 .art{position:relative;max-width:660px;width:100%;margin:auto;padding-top:clamp(84px,14vw,150px)}
 .art h1{position:absolute;top:0;left:-1%;z-index:2;font:400 clamp(128px,33vw,250px)/1 var(--script);letter-spacing:-.02em;pointer-events:none}
@@ -93,6 +95,7 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
 </style>
 <main>
 <section id="gift" hidden>
+ <div class="wrap top"><button class="home" aria-label="Kendi Booth, main menu"><img alt=""><span class="nm">Kendi Booth</span></button></div>
  <div class="wrap">
   <h2 id="gh">For you</h2>
   <p id="gmsg">Opening your strip...</p>
@@ -102,7 +105,7 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
  </div>
 </section>
 <section id="booth">
- <div class="wrap top"><span>Photobooth</span><button id="leave" hidden>Leave party mode</button><button id="mute" aria-pressed="false">Sound on</button></div>
+ <div class="wrap top"><button class="home" aria-label="Kendi Booth, main menu"><img alt=""><span class="nm">Kendi Booth</span><span class="hm">Main menu</span></button><button id="leave" hidden>Leave party mode</button><button id="mute" aria-pressed="false">Sound on</button></div>
  <div class="wrap poster">
   <div>
    <div class="art"><h1>Kendi<span>booth</span></h1><img id="pair" width="1300" height="1130" alt="Two glossy red cherries hanging from one stem"><span class="tag" id="tag1" style="left:0;bottom:30%">4 shots</span><span class="tag" id="tag2" style="right:4%;bottom:14%">Classic 4</span></div>
@@ -122,6 +125,7 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
    <p class="lead">Pick a layout, strike a pose, scoop some candy.</p>
    <div class="ctl" id="idle">
     <div class="pick"><span>Choose a layout</span><div class="chips lay" id="laypick"></div></div>
+    <button id="resume" hidden>Back to my strip</button>
     <button class="main" id="start">Start the camera</button>
     <div class="two">
      <label class="btn" for="up">Use my photos<input class="file" id="up" type="file" accept="image/*" multiple></label>
@@ -156,7 +160,7 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
 </section>
 
 <style>
-#gift{text-align:center;min-height:100vh;padding-block:26px 40px}
+#gift{text-align:center;min-height:100vh;padding-block:0 40px}
 #gift h2{line-height:1.25;margin-bottom:6px}#gmsg{font-size:20px;margin-bottom:18px}
 .gflip{perspective:1600px;margin:0 auto 20px;width:fit-content;animation:drop .9s cubic-bezier(.2,.8,.3,1.1) both}
 @keyframes drop{from{opacity:0;transform:translateY(-46px) rotate(-5deg)}}
@@ -168,8 +172,8 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
 .viewing #booth,.viewing #far{display:none}
 .desk{position:relative}.see{position:absolute;top:10px;left:calc(var(--pw,300px) + 22px);z-index:5;width:56px;min-height:62px;padding:4px;flex-direction:column;gap:2px;font-size:14px;line-height:1.05;border-radius:50%}
 .see svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:720px){.see{left:auto;right:6px;position:fixed;top:72px}}
-.slot{height:58px;background:var(--red);display:grid;place-items:center;position:relative;z-index:2}
+@media(max-width:720px){.see{left:auto;right:6px;position:fixed;top:92px}}
+.slot{height:80px;padding-bottom:22px;background:var(--red);display:grid;place-items:end center;position:relative;z-index:2}
 .slot::after{content:"";width:min(330px,84%);height:9px;border-radius:9px;background:#260007}
 .desk{display:grid;grid-template-columns:minmax(0,var(--pw,300px)) minmax(0,1fr);gap:56px;align-items:start;padding-bottom:64px}
 .out{margin-top:-27px;position:relative;z-index:3;padding:0 8px 14px;clip-path:inset(0 -30px -30px)}
@@ -214,9 +218,12 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
 .pane .chips{margin-inline:-14px;padding-inline:14px}
 .bar{padding:8px 14px 10px;border-top:1.5px solid var(--red)}
 }
+#room>.home{position:absolute;left:max(20px,calc(50vw - 570px));top:4px;z-index:7;min-height:44px;padding:2px 14px 2px 6px}
+@media(max-width:720px){#room>.home{position:fixed;left:8px;padding-right:10px;font-size:16px;gap:3px}#room>.home img{width:32px;height:32px}}
 @media(max-height:640px){.pane{max-height:150px}}
 </style>
 <section id="room" hidden>
+ <button class="home"><img alt="">Main menu</button>
  <div class="slot"></div>
  <div class="wrap desk">
   <button class="see" id="see"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3.500-3.500M20 15H7l3.500 3.500"/></svg><span>See back</span></button>
@@ -314,7 +321,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- CANDY: pictures live in art.js; swap any of them for your own ---------- */
 const CANDY=[['Cherry','cherry'],['Yema','yema'],['Pastillas','pastillas'],['Ube pop','ube'],['Gingerbread','ginger'],['Heart','heart'],['Mint','mint'],['Ribbon','ribbon']].map(([n,k])=>mk(n,ART[k]));
-const PAIR=mk('',ART.hero).img,EARS=mk('',ART.ears).img;$('pair').src=$('pair2').src=ART.hero;document.querySelectorAll('.bow').forEach(i=>i.src=ART.ribbon);
+const PAIR=mk('',ART.hero).img,EARS=mk('',ART.ears).img;$('pair').src=$('pair2').src=ART.hero;document.querySelectorAll('.bow').forEach(i=>i.src=ART.ribbon);document.querySelectorAll('.home img').forEach(i=>i.src=ART.cherry);
 function mk(name,src){const img=new Image;img.src=src;return{name,src,img}}
 
 /* ---------- POSE CARDS ---------- */
@@ -516,7 +523,7 @@ const lamps=(n,of=0)=>{if(of)$('lamps').replaceChildren(...Array.from({length:of
 /* the preview takes the shape of the space being filled */
 const aim=i=>{const[w,h]=size(i),k=$('live'),a=w/h;k.width=a>1?792:Math.round(792*a);k.height=a>1?Math.round(792/a):792;const q=document.querySelector('.screen');q.style.aspectRatio=a;q.style.width=a<1?`min(100%, ${Math.round(a*(innerWidth<760?46:64))}vh)`:''};
 async function shoot(list){
- audio();const me=run=Date.now(),v=$('vid');show('booth');busy(true);aim(list[0]);lamps(0,list.length);$('card').hidden=false;$('card').textContent='Asking for your camera...';
+ audio();const me=run=Date.now(),v=$('vid');show('booth');busy(true);away();aim(list[0]);lamps(0,list.length);$('card').hidden=false;$('card').textContent='Asking for your camera...';
  try{if(!navigator.mediaDevices?.getUserMedia)throw 0;await openCam()}
  catch(e){if(run!==me)return;const back=list.length===1&&shots[0];idle();src='file';
   say(e?.name==='NotFoundError'?"No camera found. Use your own photos instead.":"The camera is blocked. Allow it in your browser's site settings, or tap \"Use my photos\". If you opened this inside Messenger or Instagram, open it in Safari or Chrome instead.");if(back)show('room');return}
@@ -536,7 +543,7 @@ const theirs=()=>role==='b'?[0,1]:[2,3];
 const place=()=>{if(friend)theirs().forEach((n,i)=>{shots[n]=friend[i];clips[n]=null;filts[n]=0})};
 function clear(){filts=Array(6).fill(filt);which=-1;shots=Array(6).fill(null);clips=Array(6).fill(null);if(duo())place()}
 async function load(file){const u=URL.createObjectURL(file),im=new Image;im.src=u;try{await im.decode();return im}catch{throw Error('That picture could not be opened. Try a JPG or PNG.')}}
-async function useFiles(files){if(!files.length)return;audio();try{const ims=await Promise.all([...files].slice(0,6).map(load));clear();src='file';mine().forEach((i,n)=>shots[i]=snap(ims[n%ims.length],...size(i)));say(ims.length<mine().length?'Fewer photos than spaces, so some repeat. Swap them under Photos.':'');develop(true)}catch(e){say(e.message)}}
+async function useFiles(files){if(!files.length)return;audio();try{const ims=await Promise.all([...files].slice(0,6).map(load));renew();clear();src='file';mine().forEach((i,n)=>shots[i]=snap(ims[n%ims.length],...size(i)));say(ims.length<mine().length?'Fewer photos than spaces, so some repeat. Swap them under Photos.':'');develop(true)}catch(e){say(e.message)}}
 function show(v){document.body.classList.toggle('editing',v==='room');$('booth').hidden=v!=='booth';$('room').hidden=v!=='room';scrollTo(0,0)}
 const spots=()=>{const a=[],b=[];const end=Math.max(...cells.map(q=>q[1]+q[3]));cells.forEach(([x,y,w,h],i)=>{const v=y+h-(y+h>end-2?70*U:4),l=[x+62*U,v],q=[x+w-62*U,v];a.push(i%2?q:l);b.push(i%2?l:q)});return[...a,...b,...cells.map(([x,y,w])=>[x+w-62*U,y+50*U]),...cells.map(([x,y])=>[x+62*U,y+50*U])]};
 /* ---------- CHANGING THE LAYOUT keeps photos, candies and drawings ---------- */
@@ -552,7 +559,7 @@ function setLayout(n,quiet){if(duo()&&LAYOUTS[n].cells.length!==4)return say('Tw
 function develop(fresh){
  if(fresh){stk=bag.map((k,n)=>{const q=spots();return{k,x:q[n%q.length][0],y:q[n%q.length][1],s:170*U,r:(n%2?.2:-.2)}});ink=[];hist=[];sel=-1;$('flip').classList.remove('f')}
  const f=$('flip');f.classList.remove('print');f.classList.toggle('load',fresh&&!calm);$('room').classList.toggle('rise',fresh);
- show('room');$('half').hidden=!duo();if(fresh)resetLink();linkUI();redoButtons();saved=false;
+ show('room');hold(false);away();$('half').hidden=!duo();if(fresh)resetLink();linkUI();redoButtons();saved=false;
  /* draw everything first, then move it: nothing heavy happens while the strip slides */
  stale=true;draw();if(party)guest();if(fresh&&openTab!==(duo()?'save':'layout'))tab(duo()?'save':'layout');
  if(fresh&&!calm)requestAnimationFrame(()=>requestAnimationFrame(()=>{f.classList.replace('load','print');whirr()}))}
@@ -614,21 +621,34 @@ const fmarks=()=>{$('retake').textContent=(src==='camera'?'Retake photo ':'Swap 
 function whichButtons(){if(!mine().includes(which))which=-1;$('which').replaceChildren(...[-1,...mine()].map(i=>{const b=el('button',{textContent:i<0?'All':i+1,onclick(){which=i;fmarks()}});b.dataset.i=i;b.setAttribute('aria-label',i<0?'All photos':'Photo '+(i+1));return b}));fmarks()}
 choose($('filters'),FILTERS.map(f=>[f.n]),()=>-1,i=>{for(const n of which<0?mine():[which])filts[n]=i});$('filters').addEventListener('click',()=>fmarks());
 
+/* ---------- MAIN MENU: the logo and the phone's back button. A finished strip is kept until a new one starts ---------- */
+let kept=false;const hold=b=>{kept=b;$('resume').hidden=!b};
+const away=()=>{if(history.state!=='in')history.pushState('in','')};
+function menu(){
+ if($('room').hidden&&!$('booth').classList.contains('live'))return scrollTo({top:0,behavior:'smooth'});
+ document.querySelectorAll('dialog[open]').forEach(d=>d.close());idle();if(party)return nextGuest();
+ const done=mine().every(i=>shots[i]);if(!done)clear();show('booth');say('');hold(done)}
+document.querySelectorAll('#booth .home,#room .home').forEach(b=>b.onclick=()=>{menu();if(history.state==='in')history.back()});
+addEventListener('popstate',()=>{if(history.state==='in'){if(kept)$('resume').click()}else if(!location.hash)menu()});
+$('resume').onclick=()=>develop(false);
+/* a new strip after the menu: drop the old note and links, but keep a friend's invite that is still waiting */
+function renew(){if(!kept)return;hold(false);made=null;$('note').value='';if(role==='b'&&!sent)return;resetLink();code='';role='a';friend=null;linkOn=false;$('guest').hidden=true}
+
 /* ---------- BUTTONS ---------- */
-$('start').onclick=()=>{clear();shoot(mine())};
+$('start').onclick=()=>{renew();clear();shoot(mine())};
 $('stop').onclick=()=>{const had=shots.some((s,i)=>s&&mine().includes(i))&&mine().every(i=>shots[i]);idle();if(had)show('room')};
 $('go').onclick=()=>want?.(true);
 $('swap').onclick=async()=>{face=face==='user'?'environment':'user';try{await openCam()}catch{face='user';try{await openCam()}catch{idle();say('The camera stopped. Try again.')}}};
-$('demo').onclick=async()=>{audio();await ready;clear();src='file';mine().forEach(i=>shots[i]=snap(sample(i%4),...size(i)));say('');develop(true)};
+$('demo').onclick=async()=>{audio();await ready;renew();clear();src='file';mine().forEach(i=>shots[i]=snap(sample(i%4),...size(i)));say('');develop(true)};
 $('up').onchange=e=>{useFiles([...e.target.files]);e.target.value=''};
 $('one').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{shots[oneAt]=snap(await load(f),...size(oneAt));clips[oneAt]=null;say('');paint()}catch(x){say(x.message)}};
 $('own').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{const im=await load(f),k=canvas(300,300),s=Math.min(300/im.width,300/im.height);k.getContext('2d').drawImage(im,150-im.width*s/2,150-im.height*s/2,im.width*s,im.height*s);const c=mk('My drawing',k.toDataURL());await c.img.decode();CANDY.push(c);candies();drop(CANDY.length-1)}catch(x){say(x.message)}};
 $('logo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{logo=await load(f);paint()}catch(x){say(x.message)}};
 $('nologo').onclick=()=>{logo=null;paint()};
 $('friend').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const im=await load(f),r=im.width/im.height;if(Math.abs(r-1056/1472)>.03)throw Error("That doesn't look like a half. Ask your friend to tap \"Save my half to send\".");
- friend=split(im);
+ const open=(!$('room').hidden||kept&&duo())&&shots[0]&&shots[1];if(!open)renew();friend=split(im);
  $('mode').value='duo';if(cells.length!==4)setLayout(0,true);$('say3').textContent="Got it! Your friend's shots are in.";
- role='a';if(!$('room').hidden&&shots[0]&&shots[1]){place();develop(false)}else{show('booth');say("Your friend's half is loaded. Now take your two shots.")}}catch(x){$('say3').textContent=x.message}};
+ role='a';if(open){place();develop(false)}else{show('booth');say("Your friend's half is loaded. Now take your two shots.")}}catch(x){$('say3').textContent=x.message}};
 $('goduo').onclick=()=>{$('mode').value='duo';$('mode').onchange();$('more').open=true;scrollTo({top:0,behavior:'smooth'});say('Two places is on. Take your two shots!')};
 $('mode').onchange=()=>{if(duo()&&cells.length!==4)setLayout(0);if(!duo()){friend=null;role='a';$('guest').hidden=true}};
 const split=im=>[0,1].map(i=>{const k=canvas(1056,736);k.getContext('2d').drawImage(im,0,im.height/2*i,im.width,im.height/2,0,0,1056,736);return k});
@@ -722,7 +742,7 @@ $('gclose').onclick=()=>$('gave').close();
 async function dropLink(c){const m=mineLinks();await call({action:'delete',code:c,key:m[c]?.key});delete m[c];keepLinks(m)}
 $('gwipe').onclick=async()=>{try{await dropLink(made.code);made=null;$('gave').close();say('Link deleted. It no longer opens.')}catch(e){$('gavemsg').textContent=e.message}};
 async function openGift(){const m=location.hash.match(/^#s-([A-Za-z0-9]{20})$/);if(!m)return;const c=m[1];document.body.classList.add('viewing');$('gift').hidden=false;
- const home=()=>{history.replaceState(null,'',location.pathname);location.reload()};$('gmake').onclick=$('ghome').onclick=home;
+ const home=()=>{history.replaceState(null,'',location.pathname);location.reload()};$('gmake').onclick=$('ghome').onclick=document.querySelector('#gift .home').onclick=home;
  try{const s=await call({action:'status',code:c});if(s.kind!=='strip')throw Error('This link is not valid.');
   const got={};for(const[w,id]of s.has_guest?[['a','gfront'],['b','gback']]:[['a','gfront']]){const b=got[w]=await call({action:'photo',code:c,who:w});$(id).src=URL.createObjectURL(b);await $(id).decode().catch(()=>{});$(id).hidden=false}
   $('gmsg').textContent=s.has_guest?'Someone made you a strip. There is a note on the back!':'Someone made you a strip.';$('gflip').hidden=$('gbar').hidden=false;$('gturn').hidden=!s.has_guest;$('gcard').disabled=!s.has_guest;
