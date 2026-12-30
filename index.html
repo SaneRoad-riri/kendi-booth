@@ -92,6 +92,15 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
 @media(max-width:560px){.jars{grid-template-columns:repeat(2,minmax(0,1fr))}.jar img{width:min(78%,150px)}}
 </style>
 <main>
+<section id="gift" hidden>
+ <div class="wrap">
+  <h2 id="gh">For you</h2>
+  <p id="gmsg">Opening your strip...</p>
+  <div class="gflip" id="gflip" hidden><button id="gcard" aria-label="Flip the strip"><img id="gfront" alt="Photo strip"><img id="gback" alt="The note on the back" hidden></button></div>
+  <div class="gbar" id="gbar" hidden><button class="main" id="gturn">See the back</button><div class="two"><button id="gsave">Save</button><button id="gmake">Make your own</button></div><button id="gdel" hidden>Delete this link</button></div>
+  <button class="main" id="ghome" hidden>Go to Kendi Booth</button>
+ </div>
+</section>
 <section id="booth">
  <div class="wrap top"><span>Photobooth</span><button id="leave" hidden>Leave party mode</button><button id="mute" aria-pressed="false">Sound on</button></div>
  <div class="wrap poster">
@@ -147,6 +156,19 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
 </section>
 
 <style>
+#gift{text-align:center;min-height:100vh;padding-block:26px 40px}
+#gift h2{line-height:1.25;margin-bottom:6px}#gmsg{font-size:20px;margin-bottom:18px}
+.gflip{perspective:1600px;margin:0 auto 20px;width:fit-content;animation:drop .9s cubic-bezier(.2,.8,.3,1.1) both}
+@keyframes drop{from{opacity:0;transform:translateY(-46px) rotate(-5deg)}}
+#gcard{display:block;position:relative;min-height:0;padding:0;border:0;background:none;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.4,.1,.2,1)}
+#gcard img{display:block;max-width:min(86vw,440px);max-height:62vh;width:auto;height:auto;box-shadow:0 14px 34px #3a000c40;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#gback{position:absolute;inset:0;transform:rotateY(180deg)}
+#gcard.f{transform:rotateY(180deg)}
+.gbar{display:grid;gap:10px;max-width:400px;margin:auto}.gbar .main{min-height:60px;font-size:22px}
+.viewing #booth,.viewing #far{display:none}
+.desk{position:relative}.see{position:absolute;top:10px;left:calc(var(--pw,300px) + 22px);z-index:5;width:56px;min-height:62px;padding:4px;flex-direction:column;gap:2px;font-size:14px;line-height:1.05;border-radius:50%}
+.see svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:720px){.see{left:auto;right:6px;position:fixed;top:72px}}
 .slot{height:58px;background:var(--red);display:grid;place-items:center;position:relative;z-index:2}
 .slot::after{content:"";width:min(330px,84%);height:9px;border-radius:9px;background:#260007}
 .desk{display:grid;grid-template-columns:minmax(0,var(--pw,300px)) minmax(0,1fr);gap:56px;align-items:start;padding-bottom:64px}
@@ -197,6 +219,7 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
 <section id="room" hidden>
  <div class="slot"></div>
  <div class="wrap desk">
+  <button class="see" id="see"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3.500-3.500M20 15H7l3.500 3.500"/></svg><span>See back</span></button>
   <div class="out"><div class="flip" id="flip"><canvas id="strip" width="600" height="1800" tabindex="0" aria-label="Your photos. Drag candies to move them; arrow keys move the selected one."></canvas><canvas id="back" width="600" height="1800" aria-label="Back of the strip with your note"></canvas></div></div>
   <div class="tools" id="tools">
    <h2>Freshly picked</h2>
@@ -215,8 +238,9 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
    </div>
    <div class="pane" id="p-photo" hidden><div class="row" id="which"></div><div class="grid" id="filters"></div><button id="retake">Retake photo 1</button><input class="file" id="one" type="file" accept="image/*" aria-label="Replace one photo" tabindex="-1"></div>
    <div class="pane" id="p-event" hidden><div class="two"><button id="ttog" aria-pressed="true">Title: shown</button><button id="dtog" aria-pressed="true">Date: shown</button></div><label for="ename">Change the title<input type="text" id="ename" maxlength="26" placeholder="Your names, event or org"></label><div class="two"><label class="btn" for="logo">Add logo<input class="file" id="logo" type="file" accept="image/*"></label><button id="nologo">Remove logo</button></div></div>
-   <div class="pane" id="p-note" hidden><label for="note">Secret note on the back<textarea id="note" rows="3" maxlength="180" placeholder="To you, from me..."></textarea></label><button id="turnover">Flip it over</button></div>
+   <div class="pane" id="p-note" hidden><label for="note">Secret note on the back<textarea id="note" rows="3" maxlength="180" placeholder="To you, from me..."></textarea></label><button class="main sharebtn">Share with the note on the back</button><p class="hint">They open your link, then tap to flip it and read this.</p></div>
    <div class="pane" id="p-save" hidden>
+    <button class="main sharebtn">Make a link to share</button>
     <div class="two"><button id="story">Story size, 9:16</button><button id="sheet">Print sheet, 4×6</button><button id="gif">Moving GIF</button><button id="saveback">The back</button><button id="half">My half to send</button></div>
     <div id="link" hidden>
      <p id="linkmsg"></p>
@@ -252,8 +276,9 @@ footer p{max-width:36em;margin:auto}
  <div class="duo"><img id="pair2" alt="Two cherries on one stem, labelled you and your friend"><span class="tag" style="left:12%;bottom:18%">you</span><span class="tag" style="right:4%;bottom:26%">your friend</span></div></div>
 </section>
 </main>
-<footer><img class="bow" alt="" style="width:120px"><p>Your photos stay in your browser unless you make a friend link. Friend link photos are deleted after 24 hours, or as soon as either of you taps delete. Save your strip before you close the page.</p></footer>
+<footer><img class="bow" alt="" style="width:120px"><p>Your photos stay in your browser unless you make a link. Friend links are deleted after 24 hours and shared strips after 7 days, or sooner if you tap delete. Save your strip before you close the page.</p></footer>
 <dialog id="ask" class="dlg"><p>Your photos aren't saved yet. If you take new ones, these will be gone.</p><div class="two"><button id="stay">Keep these</button><button class="main" id="fresh">Take new photos</button></div></dialog>
+<dialog id="gave" class="dlg"><h2 style="font-size:56px">Your link</h2><p id="gavemsg"></p><img id="gqr" alt="QR code for your strip" width="180" height="180" style="border:1.5px solid var(--ink)"><input type="text" id="gurl" readonly aria-label="Link to your strip"><div class="two" style="margin:12px 0"><button id="gcopy">Copy link</button><button class="main" id="gshare">Share link</button></div><a class="btn" id="gopen" target="_blank" rel="noopener" style="width:100%;text-decoration:none;margin-bottom:10px">See what they'll see</a><div class="two"><button id="gwipe">Delete link</button><button id="gclose">Close</button></div></dialog>
 <dialog id="show" class="dlg"><p id="showmsg"></p><img id="showimg" alt="Your finished picture"><button class="main" id="sharef" hidden>Save to Photos or share</button> <button id="closeshow">Close</button></dialog>
 
 <script src="art.js"></script>
@@ -421,7 +446,7 @@ const shown=()=>{for(const[b,n,on]of[['ttog','Title',titleOn],['dtog','Date',dat
 $('ttog').onclick=()=>{titleOn=!titleOn;shown();paint()};$('dtog').onclick=()=>{dateOn=!dateOn;shown();paint()};
 let raf=0,saved=false,stale=true;const under=canvas(600,1800);
 const draw=()=>{const c=$('strip').getContext('2d');if(stale){under.width=c.canvas.width;under.height=c.canvas.height;base(under.getContext('2d'));backside();stale=false}c.drawImage(under,0,0);over(c,{sel:true})};
-const paint=top=>{saved=false;if(top!==true)stale=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};
+let edits=0;const paint=top=>{saved=false;edits++;if(top!==true)stale=true;cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};
 function backside(){const c=$('back').getContext('2d');fill(c,CR);c.strokeStyle=RED;c.lineWidth=3;c.strokeRect(26,26,W-52,H-52);
  const mw=W-150,low=H-(H<1300?170:290),fs=H<1300&&W<700?50:62*U**.5,lh=fs*1.2,row=W>700?8:4,gap=(W-112)/row;CANDY.slice(0,H<1300?row:8).forEach((k,i)=>c.drawImage(k.img,56+i%row*gap+(gap-104)/2,low+20+(i>=row?115:0),104,104));
  c.fillStyle=RED;c.textAlign='center';c.font='150px '+SCR;c.fillText('Secret',W/2,H<1300?180:205);
@@ -608,8 +633,9 @@ $('goduo').onclick=()=>{$('mode').value='duo';$('mode').onchange();$('more').ope
 $('mode').onchange=()=>{if(duo()&&cells.length!==4)setLayout(0);if(!duo()){friend=null;role='a';$('guest').hidden=true}};
 const split=im=>[0,1].map(i=>{const k=canvas(1056,736);k.getContext('2d').drawImage(im,0,im.height/2*i,im.width,im.height/2,0,0,1056,736);return k});
 $('note').oninput=()=>{$('flip').classList.add('f');paint()};shown();$('ename').oninput=()=>{if($('ename').value.trim()&&!titleOn){titleOn=true;shown()}paint()};$('ename').onchange=paint;
-$('turnover').onclick=()=>$('flip').classList.toggle('f');
-const startOver=()=>{const cam=src==='camera';resetLink();code='';role='a';friend=null;linkOn=false;$('guest').hidden=true;$('mode').value='solo';show('booth');say('');if(cam)$('start').click()};
+const turned=()=>$('see').lastElementChild.textContent=$('flip').classList.contains('f')?'See front':'See back';new MutationObserver(turned).observe($('flip'),{attributes:true,attributeFilter:['class']});
+$('see').onclick=()=>$('flip').classList.toggle('f');
+const startOver=()=>{made=null;$('note').value='';const cam=src==='camera';resetLink();code='';role='a';friend=null;linkOn=false;$('guest').hidden=true;$('mode').value='solo';show('booth');say('');if(cam)$('start').click()};
 $('again').onclick=()=>party?nextGuest():saved?startOver():$('ask').showModal();
 $('stay').onclick=()=>$('ask').close();$('fresh').onclick=()=>{$('ask').close();startOver()};
 $('mute').onclick=()=>{mute=!mute;$('mute').textContent=mute?'Sound off':'Sound on';$('mute').setAttribute('aria-pressed',mute)};
@@ -674,6 +700,38 @@ $('mklink').onclick=async()=>{const b=$('mklink');b.disabled=true;say('Sending..
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('url').value);say('Link copied.')}catch{$('url').select();say('Press and hold the link to copy it.')}};
 $('sharel').hidden=!navigator.share;$('sharel').onclick=()=>navigator.share({title:'Kendi Booth',text:'Take the other half of our photo strip!',url:$('url').value}).catch(()=>{});
 $('wipe').onclick=async()=>{try{await call({action:'delete',code});clearInterval(poll);code='';linkOn=false;if(role==='b')sent=false;linkUI();say('Deleted. Nothing of yours is stored anymore.')}catch(e){say(e.message)}};
+
+/* ---------- SHARE A FINISHED STRIP: the friend sees the front and can flip it ---------- */
+const mineLinks=()=>{try{return JSON.parse(localStorage.getItem('links')||'{}')}catch{return{}}},keepLinks=m=>{try{localStorage.setItem('links',JSON.stringify(m))}catch{}};
+const day=t=>new Date(t).toLocaleDateString('en-PH',{month:'long',day:'numeric'});
+const small=k=>new Promise(r=>k.toBlob(r,'image/jpeg',.88));
+let made=null;
+const qrTo=(id,url)=>import('./vendor/qrcode.mjs').then(({qrcode,default:d})=>{const q=(qrcode||d)(0,'M');q.addData(url);q.make();$(id).src=q.createDataURL(6,12);$(id).hidden=false}).catch(()=>$(id).hidden=true);
+async function shareStrip(){
+ if(shots.slice(0,cells.length).some(q=>!q))return say("Wait for your friend's shots first, then share the whole strip.");
+ const note=$('note').value.trim();if(!made||made.edits!==edits){const all=document.querySelectorAll('.sharebtn');all.forEach(b=>b.disabled=true);say('Making your link...');
+  try{sel=-1;const front=await b64(await small(full(1)));let back=null;if(note){backside();back=await b64(await small($('back')))}
+   const q=await call({action:'share',front,back});made={...q,url:location.origin+location.pathname+'#s-'+q.code,back:!!note,edits};const m=mineLinks();for(const c in m)if(m[c].until<new Date().toISOString())delete m[c];m[q.code]={key:q.key,until:q.expires_at};keepLinks(m);saved=true;say('')}
+  catch(e){return say(e.message)}finally{all.forEach(b=>b.disabled=false)}}
+ $('gurl').value=$('gopen').href=made.url;$('gshare').hidden=!navigator.share;qrTo('gqr',made.url);
+ $('gavemsg').textContent=(made.back?'Your note is on the back. They tap "See the back" to read it. ':'There is no note on the back. Write one under Note to add it. ')+`Anyone with the link can see it until ${day(made.expires_at)}.`;$('gave').showModal()}
+document.querySelectorAll('.sharebtn').forEach(b=>b.onclick=shareStrip);
+$('gcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('gurl').value);$('gcopy').textContent='Copied!';setTimeout(()=>$('gcopy').textContent='Copy link',1800)}catch{$('gurl').select()}};
+$('gshare').onclick=()=>navigator.share({title:'Kendi Booth',text:made.back?'I made you a photo strip. Check the back!':'I made you a photo strip!',url:made.url}).catch(()=>{});
+$('gclose').onclick=()=>$('gave').close();
+async function dropLink(c){const m=mineLinks();await call({action:'delete',code:c,key:m[c]?.key});delete m[c];keepLinks(m)}
+$('gwipe').onclick=async()=>{try{await dropLink(made.code);made=null;$('gave').close();say('Link deleted. It no longer opens.')}catch(e){$('gavemsg').textContent=e.message}};
+async function openGift(){const m=location.hash.match(/^#s-([A-Za-z0-9]{20})$/);if(!m)return;const c=m[1];document.body.classList.add('viewing');$('gift').hidden=false;
+ const home=()=>{history.replaceState(null,'',location.pathname);location.reload()};$('gmake').onclick=$('ghome').onclick=home;
+ try{const s=await call({action:'status',code:c});if(s.kind!=='strip')throw Error('This link is not valid.');
+  const got={};for(const[w,id]of s.has_guest?[['a','gfront'],['b','gback']]:[['a','gfront']]){const b=got[w]=await call({action:'photo',code:c,who:w});$(id).src=URL.createObjectURL(b);await $(id).decode().catch(()=>{});$(id).hidden=false}
+  $('gmsg').textContent=s.has_guest?'Someone made you a strip. There is a note on the back!':'Someone made you a strip.';$('gflip').hidden=$('gbar').hidden=false;$('gturn').hidden=!s.has_guest;$('gcard').disabled=!s.has_guest;
+  const turn=()=>{const f=$('gcard').classList.toggle('f');$('gturn').textContent=f?'See the front':'See the back'};$('gturn').onclick=$('gcard').onclick=turn;
+  $('gsave').onclick=()=>{const f=$('gcard').classList.contains('f');give(got[f?'b':'a'],f?'kendi-note.jpg':'kendi-booth.jpg')};
+  if(mineLinks()[c]){$('gdel').hidden=false;$('gdel').onclick=async()=>{try{await dropLink(c);$('gflip').hidden=$('gbar').hidden=true;$('ghome').hidden=false;$('gmsg').textContent='Link deleted. It no longer opens.'}catch(e){$('gmsg').textContent=e.message}}}}
+ catch(e){$('gh').textContent='Oh no';$('gmsg').textContent=e.message;$('ghome').hidden=false}}
+addEventListener('hashchange',()=>{if(/^#[rs]-/.test(location.hash))location.reload()});
+openGift();
 async function openLink(){const m=location.hash.match(/^#r-([A-Za-z0-9]{20})$/);if(!m)return;code=m[1];role='b';say('Opening your friend\'s link...');try{if((await call({action:'status',code})).has_guest)throw Error('Someone already filled the other half.');friend=await getHalf('a');$('mode').value='duo';if(cells.length!==4)setLayout(0,true);$('guest').hidden=false;say('')}catch(e){code='';role='a';friend=null;say(e.message)}history.replaceState(null,'',location.pathname)}
 
 const ready=Promise.all([document.fonts.load('60px "Pinyon Script"'),document.fonts.load('30px "Archivo Narrow"'),document.fonts.load('40px "Gochi Hand"'),PAIR.decode(),EARS.decode(),...CANDY.map(c=>c.img.decode())]).catch(()=>{});
