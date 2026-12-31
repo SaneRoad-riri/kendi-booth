@@ -59,6 +59,8 @@
 
 Photos stay in your browser unless you make a link. Friend links are deleted after 24 hours and shared strips after 7 days, or sooner if you tap delete.
 
+The site counts visits and taps, like which layout was used, with a random number in place of a name. It never records photos, names, notes or IP addresses, and it skips browsers that send a Global Privacy Control signal.
+
 ## For developers
 
 It is plain HTML, CSS and JavaScript with no build step. To run it on your computer:
@@ -75,10 +77,13 @@ Then open <http://localhost:8000>. Merging to `main` puts changes live on Vercel
 |---|---|
 | `index.html` | The whole site. Look for the `LAYOUTS`, `SHAPES`, `CANDY`, `DECKS`, `FRAMES`, `FILTERS`, `PROPS2` and `PROPS3` lists to change things. |
 | `art.js` | The 3D artwork. Swap any picture for your own PNG or WebP data URI. |
+| `admin.html` | The private numbers page at `/admin`. |
+| `stats.js` | The anonymous counter, and the address of its database. |
+| `supabase/analytics.sql` | The tables and functions behind both. Safe to run again. |
 | `vendor/` | The libraries listed under Credits, and the face worker. |
 | `docs/` | Screenshots. |
 
-**Links between friends** use Supabase: the table `kendi_rooms`, the private bucket `kendi-halves`, the edge function `kendi-booth` and the hourly cleanup job `kendi-booth-sweep`, all in the `study-buddies` project. The key in `index.html` is the public anon key, which is meant to be visible. The table and bucket are closed to it, and only the edge function can read them.
+**Links between friends** use Supabase: the table `kendi_rooms`, the private bucket `kendi-halves`, the edge function `kendi-booth` and the hourly cleanup job `kendi-booth-sweep`, all in the `study-buddies` project. The visit counts live there too, in the private schema `kendi_stats`. The key in `index.html` is the public anon key, which is meant to be visible. The table and bucket are closed to it, and only the edge function can read them.
 
 ## Credits
 
