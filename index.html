@@ -280,13 +280,12 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
    <div class="pane" id="p-save" hidden>
     <div id="link" hidden>
      <p id="linkmsg"></p>
-     <button class="main" id="mklink"></button>
-     <div id="linkbox" hidden><img id="qr" alt="QR code for the friend link" width="180" height="180" style="border:1.5px solid var(--ink)"><input type="text" id="url" readonly aria-label="Friend link"><div class="two"><button id="copy">Copy link</button><button id="sharel">Share link</button></div></div>
+     <div id="linkbox" hidden><input type="text" id="url" readonly aria-label="Friend link"><button id="copy">Copy link</button><img id="qr" alt="QR code for the friend link" width="180" height="180" style="border:1.5px solid var(--ink)"></div>
      <button id="wipe" hidden>Delete our photos now</button>
     </div>
     <button id="half">Save my half to send</button>
    </div>
-   <div class="bar"><button id="again"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.600"/></svg><span id="againt">New photos</span></button><button class="main" id="save"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M8 7l4-4 4 4M5 12v8h14v-8"/></svg>Share or save</button></div>
+   <div class="bar"><button id="again"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.600"/></svg><span id="againt">New photos</span></button><button class="main" id="save"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M8 7l4-4 4 4M5 12v8h14v-8"/></svg><span id="savet">Share or save</span></button></div>
   </div>
  </div>
 </section>
@@ -306,7 +305,7 @@ footer p{max-width:36em;margin:auto}
 #kinds{margin-right:46px}.pre{height:min(46dvh,430px);margin:14px 0 8px;display:grid;place-items:center}.pre>*{grid-area:1/1}.pre img{max-width:100%;max-height:min(46dvh,430px);min-height:0}.pre img.old{opacity:.25}#sendmsg:not(:empty){background:var(--cream);border:1.5px solid var(--ink);padding:6px 14px;z-index:1}
 #sendhint{margin-bottom:10px}#sendhint:empty{display:none}#send .ctl .main{min-height:56px}#sizes2 button{font-size:16px}
 #sendalt[hidden]+#sendlink{grid-column:1/-1}
-#send :disabled{opacity:.5;cursor:default}
+#send :disabled,#save:disabled{opacity:.5;cursor:default}
 #show img{display:block;max-height:58vh;max-width:100%;margin:12px auto}
 @media(max-width:720px){#far .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -363,7 +362,7 @@ const size=(i,m=1056)=>{const[,,w,h]=duo()?[0,0,528,368]:cells[i%cells.length],s
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- CANDY: pictures live in art.js; swap any of them for your own ---------- */
-const CANDY=[['Cherry','cherry'],['Yema','yema'],['Pastillas','pastillas'],['Ube pop','ube'],['Gingerbread','ginger'],['Heart','heart'],['Mint','mint'],['Ribbon','ribbon']].map(([n,k])=>mk(n,ART[k]));
+const CANDY=[['Cherry','cherry'],['Yema','yema'],['Pastillas','pastillas'],['Ube pop','ube'],['Gingerbread','ginger'],['Heart','heart'],['Mint','mint'],['Ribbon','ribbon']].map(([n,k])=>mk(n,ART[k])),CANDY0=CANDY.length;
 const PAIR=mk('',ART.hero).img,EARS=mk('',ART.ears).img;$('pair').src=$('pair2').src=ART.hero;document.querySelectorAll('.bow').forEach(i=>i.src=ART.ribbon);document.querySelectorAll('.home img').forEach(i=>i.src=ART.cherry);
 function mk(name,src){const img=new Image;img.src=src;return{name,src,img}}
 
@@ -687,7 +686,7 @@ async function shoot(list){
    if(run!==me)return}
   $('count').textContent='';click();shots[i]=frameOf(...size(i));filts[i]=filt;clips[i]=clip;
   $('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');lamps(n+1);await wait(700);if(run!==me)return}
- idle();develop(!again)}
+ idle();develop(!again);if(again)onlyMine()}
 const mine=()=>duo()?(role==='b'?[2,3]:[0,1]):cells.map((_,i)=>i);
 const theirs=()=>role==='b'?[0,1]:[2,3];
 const place=()=>{if(friend)theirs().forEach((n,i)=>{shots[n]=friend[i];clips[n]=null;filts[n]=0})};
@@ -704,14 +703,14 @@ function setLayout(n,quiet){if(duo()&&LAYOUTS[n].cells.length!==4)return say('Tw
  $('tag1').textContent=cells.length+(cells.length>1?' shots':' shot');$('tag2').textContent=q.n;
  for(const b of document.querySelectorAll('.lay [data-l]'))b.setAttribute('aria-pressed',+b.dataset.l===n);
  try{localStorage.setItem('layout',n)}catch{}
- if(quiet)return;hist=[];const have=shots.filter(Boolean).length;if(have&&have<cells.length&&!duo()){const got=shots.filter(Boolean),k=got.length;for(let i=k;i<cells.length;i++){shots[i]=shots[i%k];clips[i]=clips[i%k];filts[i]=filts[i%k]}say('Some photos repeat to fill this layout. Retake any of them under Photos.')}
+ if(quiet)return;hist=[];const have=shots.filter(Boolean).length;if(have&&have<cells.length&&!duo()&&!(kept&&keptMode==='duo')){const got=shots.filter(Boolean),k=got.length;for(let i=k;i<cells.length;i++){shots[i]=shots[i%k];clips[i]=clips[i%k];filts[i]=filts[i%k]}say('Some photos repeat to fill this layout. Retake any of them under Photos.')}
  redoButtons();paint()}
 function develop(fresh){
  if(fresh){stk=bag.map((k,n)=>{const q=spots();return{k,x:q[n%q.length][0],y:q[n%q.length][1],s:170*U,r:(n%2?.2:-.2)}});ink=[];inkB=[];hist=[];sel=-1;$('flip').classList.remove('f')}
  const f=$('flip');f.classList.remove('print');f.classList.toggle('load',fresh&&!calm);$('room').classList.toggle('rise',fresh);
  show('room');hand=false;if(fresh)tuck(false,true);hold(false);away();$('t-save').hidden=!duo();if(!duo()&&openTab==='save')tab('layout');if(fresh)resetLink();linkUI();redoButtons();saved=false;
  /* draw everything first, then move it: nothing heavy happens while the strip slides */
- stale=true;draw();if(party)guest();if(fresh&&openTab!==(duo()?'save':'layout'))tab(duo()?'save':'layout');
+ stale=true;draw();if(party&&step()==='save')guest();if(fresh&&openTab!==(duo()?'save':'layout'))tab(duo()?'save':'layout');
  if(fresh&&!calm)requestAnimationFrame(()=>requestAnimationFrame(()=>{f.classList.replace('load','print');whirr()}))}
 $('flip').addEventListener('animationend',()=>$('flip').classList.remove('print'));
 
@@ -802,7 +801,7 @@ function whichButtons(){if(!mine().includes(which))which=-1;$('which').replaceCh
 choose($('filters'),FILTERS.map(f=>[f.n]),()=>-1,i=>{for(const n of which<0?mine():[which])filts[n]=i});$('filters').addEventListener('click',()=>fmarks());
 
 /* ---------- MAIN MENU: the logo and the phone's back button. A finished strip is kept until a new one starts ---------- */
-let kept=false;const hold=b=>{kept=b;$('resume').hidden=!b};
+let kept=false;let keptMode='solo';const hold=b=>{if(b&&!kept)keptMode=$('mode').value;kept=b;$('resume').hidden=!b};
 const away=()=>{if(history.state!=='in')history.pushState('in','')};
 function menu(){
  if($('room').hidden&&!$('booth').classList.contains('live'))return scrollTo({top:0,behavior:'smooth'});
@@ -810,9 +809,9 @@ function menu(){
  const done=mine().every(i=>shots[i]);if(!done)clear();show('booth');say('');hold(done)}
 document.querySelectorAll('#booth .home,#room .home').forEach(b=>b.onclick=()=>{menu();if(history.state==='in')history.back()});
 addEventListener('popstate',()=>{if(history.state==='in'){if(kept)$('resume').click()}else if(!location.hash)menu()});
-$('resume').onclick=()=>develop(false);
+$('resume').onclick=()=>{if(back)return reopen();$('mode').value=keptMode;if(duo()&&cells.length!==4)setLayout(0,true);develop(false)};
 /* a new strip after the menu: drop the old note and links, but keep a friend's invite that is still waiting */
-function renew(){if(!kept)return;hold(false);made=null;$('note').value='';if(role==='b'&&!sent)return;resetLink();code='';role='a';friend=null;linkOn=false;$('guest').hidden=true}
+function renew(){if(!kept)return;hold(false);back=null;made=null;$('note').value='';if(role==='b'&&!sent&&duo())return;resetLink();code='';role='a';friend=null;linkOn=false;$('guest').hidden=true}
 
 /* ---------- BUTTONS ---------- */
 $('start').onclick=()=>{renew();clear();shoot(mine())};
@@ -821,7 +820,7 @@ $('go').onclick=()=>want?.(true);
 $('swap').onclick=async()=>{face=face==='user'?'environment':'user';try{await openCam()}catch{face='user';try{await openCam()}catch{idle();say('The camera stopped. Try again.')}}};
 $('demo').onclick=async()=>{audio();await ready;renew();clear();src='file';mine().forEach(i=>shots[i]=snap(sample(i%4),...size(i)));say('');develop(true)};
 $('up').onchange=e=>{useFiles([...e.target.files]);e.target.value=''};
-$('one').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{shots[oneAt]=snap(await load(f),...size(oneAt));clips[oneAt]=null;say('');paint()}catch(x){say(x.message)}};
+$('one').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{shots[oneAt]=snap(await load(f),...size(oneAt));clips[oneAt]=null;say('');paint();onlyMine()}catch(x){say(x.message)}};
 $('own').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{const im=await load(f),k=canvas(300,300),s=Math.min(300/im.width,300/im.height);k.getContext('2d').drawImage(im,150-im.width*s/2,150-im.height*s/2,im.width*s,im.height*s);const c=mk('My drawing',k.toDataURL());await c.img.decode();CANDY.push(c);candies();drop(CANDY.length-1)}catch(x){say(x.message)}};
 $('logo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{logo=await load(f);paint()}catch(x){say(x.message)}};
 $('nologo').onclick=()=>{logo=null;paint()};
@@ -830,7 +829,7 @@ $('friend').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f
  $('mode').value='duo';if(cells.length!==4)setLayout(0,true);$('say3').textContent="Got it! Your friend's shots are in.";
  role='a';if(open){place();develop(false)}else{show('booth');say("Your friend's half is loaded. Now take your two shots.")}}catch(x){$('say3').textContent=x.message}};
 $('goduo').onclick=()=>{$('mode').value='duo';$('mode').onchange();$('more').open=true;scrollTo({top:0,behavior:'smooth'});say('Two places is on. Take your two shots!')};
-$('mode').onchange=()=>{if(duo()&&cells.length!==4)setLayout(0);if(!duo()){friend=null;role='a';$('guest').hidden=true}};
+$('mode').onchange=()=>{if(duo()&&cells.length!==4)setLayout(0);if(!duo()&&!kept){friend=null;role='a';$('guest').hidden=true}};
 const split=im=>[0,1].map(i=>{const k=canvas(1056,736);k.getContext('2d').drawImage(im,0,im.height/2*i,im.width,im.height/2,0,0,1056,736);return k});
 $('note').oninput=()=>{$('flip').classList.add('f');paint()};shown();$('ename').oninput=()=>{if($('ename').value.trim()&&!titleOn){titleOn=true;shown()}paint()};$('ename').onchange=paint;
 const turned=()=>{const f=$('flip').classList.contains('f');$('see').lastElementChild.textContent=f?'See front':'See back';[...$('sides').children].forEach((b,i)=>b.setAttribute('aria-pressed',!!i===f))};[...$('sides').children].forEach((b,i)=>b.onclick=()=>$('flip').classList.toggle('f',!!i));$('drawback').onclick=()=>{$('flip').classList.add('f');tab('draw')};new MutationObserver(turned).observe($('flip'),{attributes:true,attributeFilter:['class']});
@@ -856,7 +855,7 @@ function sky(){if(skyOn)return;const k=$('sky'),c=k.getContext('2d'),KS=['#ffc85
 
 /* ---------- PARTY MODE: full screen, clears itself for the next guest ---------- */
 let left=0,clock=0,awake=null;
-const nextGuest=()=>{clearInterval(clock);document.querySelectorAll('dialog[open]').forEach(d=>d.close());shots=Array(6).fill(null);clips=Array(6).fill(null);friend=null;stk=[];ink=[];inkB=[];hist=[];$('note').value='';filt=0;prop=0;frame=FRAMES[frame].name==='My color'?frame:frame;marks();$('againt').textContent='New photos';if(stream)idle();show('booth');say('')};
+const nextGuest=()=>{clearInterval(clock);document.querySelectorAll('dialog[open]').forEach(d=>d.close());shots=Array(6).fill(null);clips=Array(6).fill(null);resetLink();code='';role='a';friend=null;stk=[];ink=[];inkB=[];hist=[];$('note').value='';filt=0;prop=0;frame=FRAMES[frame].name==='My color'?frame:frame;marks();$('againt').textContent='New photos';if(stream)idle();show('booth');say('')};
 function guest(){left=60;clearInterval(clock);const say1=()=>$('againt').textContent=`Next guest (${left})`;say1();clock=setInterval(()=>{if(--left<=0)nextGuest();else say1()},1000)}
 addEventListener('pointerdown',()=>{if(party)left=60},true);
 $('party').onclick=async()=>{party=true;document.body.classList.add('party');$('leave').hidden=false;$('more').open=false;$('more').hidden=true;$('mode').value='solo';try{await document.documentElement.requestFullscreen?.()}catch{}try{awake=await navigator.wakeLock?.request('screen')}catch{}scrollTo(0,0)};
@@ -915,8 +914,12 @@ async function prep(n){kind=n;kindGo.forEach(f=>f());const q=KINDS[n],id=++job,o
  $('sendhint').textContent=n===0&&!moves()?'Nothing moves here yet. Add candy, or take your shots with the camera.':first?'To keep it in your photos, tap Share, then Save Image.':''}
 const done=()=>{if(!KINDS[kind].back)saved=true};
 const keepIt=()=>{el('a',{href:out.u,download:out.f.name}).click();done();$('sendhint').textContent='Saved to your downloads.'};
-const pass=()=>navigator.share({files:[out.f]}).then(done,e=>{if(e.name!=='AbortError'){keepIt();$('sendhint').textContent='Sharing did not open, so it was saved to your downloads.'}});
-$('save').onclick=()=>{if(sel>=0){sel=-1;draw()}$('sendimg').removeAttribute('src');$('sizes2').lastElementChild.hidden=!($('note').value.trim()||inkB.length);$('sendmore').open=false;$('send').showModal();prep(chose&&kind<2?kind:moves()?0:1)};
+/* phones allow one share at a time, so the buttons rest until the share menu is closed */
+let passing=false;
+const pass=()=>{if(passing)return;passing=true;const h=$('sendhint'),b=[$('sendgo'),$('sendalt')],o=out;b.forEach(q=>q.disabled=true);h.textContent='Pick where to send it...';
+ const end=t=>{passing=false;if(out===o){b.forEach(q=>q.disabled=false);h.textContent=t}};
+ navigator.share({files:[o.f]}).then(()=>{done();end('Shared! Your strip stays here if you want to send it again.')},e=>{end('');if(e.name!=='AbortError'){keepIt();h.textContent='Sharing did not open, so it was saved to your downloads.'}})};
+$('save').onclick=()=>{const w=step();if(w!=='save')return w==='link'?sendUrl():sendHalf();if(sel>=0){sel=-1;draw()}$('sendimg').removeAttribute('src');$('sizes2').lastElementChild.hidden=!($('note').value.trim()||inkB.length);$('sendmore').open=false;$('send').showModal();prep(chose&&kind<2?kind:moves()?0:1)};
 $('sendx').onclick=()=>$('send').close();$('send').onclick=e=>{if(e.target===$('send')){const b=$('send').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('send').close()}};
 $('sendlink').onclick=()=>{$('send').close();shareStrip()};
 const marks=()=>{[...$('lfilt').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===filt));[...$('lprop').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===prop))};
@@ -929,21 +932,50 @@ async function call(body){let r;try{r=await fetch(API,{method:'POST',headers:{'C
  if(!r.ok){const e=await r.json().catch(()=>({}));throw Object.assign(Error(e.error||'The booth had a hiccup. Try again.'),{status:r.status})}
  return r.headers.get('content-type')?.includes('image')?r.blob():r.json()}
 const b64=async b=>{const u=new Uint8Array(await b.arrayBuffer());let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t)};
-let sent=false,poll=0,linkOn=false;
-function resetLink(){if(role==='a'){code='';linkOn=false}sent=false;clearInterval(poll)}
-function linkUI(){setTimeout(sheet);$('link').hidden=!duo()||(role==='a'&&!!friend&&!code);const g=role==='b';
- $('mklink').hidden=g?sent||!code:linkOn;$('mklink').textContent=g?'Send my two shots back':'Make a friend link';$('linkbox').hidden=g||!linkOn||!!friend;$('wipe').hidden=!code||(g&&!sent);
- $('linkmsg').textContent=g?(sent?'Sent! Your friend has the whole strip now.':code?'This sends your two shots to your friend. They are deleted after 24 hours.':'The shared photos are deleted. Your strip is still here to save.'):friend?"Your friend's shots are in. The strip is whole!":linkOn?'Send this link and keep this page open. The strip fills in when your friend is done.':'Invite a friend to take the other two. Anyone with the link can see your two shots until they are deleted, 24 hours from now.'}
-async function getHalf(who){return split(await load(await call({action:'photo',code,who})))}
-$('mklink').onclick=async()=>{const b=$('mklink');b.disabled=true;say('Sending...');try{const photo=await b64(await halfBlob());
- if(role==='b'){await call({action:'join',code,photo});sent=true}
- else{code=(await call({action:'create',photo})).code;linkOn=true;const url=location.origin+location.pathname+'#r-'+code;$('url').value=url;
-  import('./vendor/qrcode.mjs').then(({qrcode,default:d})=>{const q=(qrcode||d)(0,'M');q.addData(url);q.make();$('qr').src=q.createDataURL(6,12)}).catch(()=>$('qr').hidden=true);
-  clearInterval(poll);let busyNow=false;poll=setInterval(async()=>{if(busyNow||document.hidden)return;busyNow=true;try{const s=await call({action:'status',code});if(s.has_guest){friend=await getHalf('b');clearInterval(poll);place();linkUI();paint();beep(880,.3);say("Your friend's shots just arrived!")}}catch(e){if(e.status===404&&/expired/.test(e.message)){clearInterval(poll);code='';linkOn=false;linkUI();say(e.message)}}busyNow=false},4000)}
- say('')}catch(e){say(e.message)}b.disabled=false;linkUI()};
+let sent=false,poll=0,linkOn=false,sending=false,turnNo=0,back=null;
+/* the waiting strip is remembered on this phone, so a refresh or a closed tab does not lose the friend's shots */
+const WAIT={get(){try{return JSON.parse(localStorage.getItem('waiting'))}catch{return null}},set(v){try{v?localStorage.setItem('waiting',JSON.stringify(v)):localStorage.removeItem('waiting')}catch{}},drop(c){if(c&&WAIT.get()?.code===c)WAIT.set(null)}};
+/* keep the layout, frame and candies with it */
+const remember=()=>{const w=WAIT.get();if(role==='a'&&code&&w?.code===code)WAIT.set({...w,lay,frame:FRAMES[frame].name==='My color'?0:frame,stk:stk.filter(s=>s.t||s.k<CANDY0)})};addEventListener('pagehide',remember);
+const INVITE={get(){try{return sessionStorage.getItem('invite')||''}catch{return''}},set(c){try{c?sessionStorage.setItem('invite',c):sessionStorage.removeItem('invite')}catch{}}};
+function resetLink(){turnNo++;if(role==='a'){WAIT.drop(code);code='';linkOn=false}sent=false;clearInterval(poll)}
+/* what the big button does next: invite, send the link, send my half back, or share the finished strip */
+const step=()=>!duo()?'save':role==='b'?(code&&!sent?'reply':'save'):friend?'save':linkOn?'link':'invite';
+const openFriend=()=>{if(openTab!=='save'||tucked)tab('save')};
+const onlyMine=()=>{if(duo()&&(role==='b'?sent:linkOn))say('Changed on your strip only. Your friend has the shots you sent.')};
+function linkUI(){setTimeout(sheet);$('link').hidden=!duo()||(role==='a'&&!!friend&&!code);const g=role==='b',w=step();
+ $('savet').textContent={save:'Share or save',reply:'Send to my friend',link:'Send the link',invite:'Invite my friend'}[w];$('save').disabled=sending;
+ $('linkbox').hidden=w!=='link';$('wipe').hidden=!code||(g&&!sent);$('half').hidden=!!code;
+ $('linkmsg').textContent=g?(sent?'Sent! It lands on your friend\'s strip when they open their page. Delete the photos only after they have it.':code?'Your friend is waiting for your two shots. Send them back to finish the strip. They are deleted after 24 hours.':'The shared photos are deleted. Your strip is still here to save.'):friend?"Your friend's shots are in. The strip is whole!":linkOn?'Waiting for your friend. Their two shots land here by themselves. You can leave and come back on this device within 24 hours.':'Invite a friend to take the other two. Anyone with the link can see your two shots until they are deleted, 24 hours from now.'}
+async function getHalf(who,c=code){return split(await load(await call({action:'photo',code:c,who})))}
+const friendUrl=c=>location.origin+location.pathname+'#r-'+c;
+/* look for the friend's half every few seconds, and at once when this page comes back into view */
+let look=()=>{};document.addEventListener('visibilitychange',()=>{if(document.hidden)remember();else look()});
+function waitFor(c){clearInterval(poll);const me=turnNo,mineStill=()=>me===turnNo&&code===c&&!friend;let asking=false;linkOn=true;$('url').value=friendUrl(c);qrTo('qr',friendUrl(c));
+ look=async()=>{if(asking||document.hidden||!mineStill())return;asking=true;
+  try{if((await call({action:'status',code:c})).has_guest){const f=await getHalf('b',c);if(mineStill()){friend=f;clearInterval(poll);arrived()}}}
+  catch(e){if(e.status===404&&/expired/.test(e.message)&&mineStill()){clearInterval(poll);WAIT.drop(c);code='';linkOn=false;linkUI();say(e.message)}}asking=false};
+ poll=setInterval(look,4000)}
+function arrived(){place();linkUI();paint();beep(880,.3);const inRoom=!$('room').hidden;say("Your friend's shots are in! "+(!inRoom?'Tap Back to my strip.':openTab==='save'&&phone()?'Tap Show tools to share the strip.':'The strip is whole.'));
+ /* move the tools out of the way so the finished strip can be seen */
+ if(inRoom){$('flip').classList.remove('f');if(openTab==='save'&&phone()){hand=false;tuck(true);requestAnimationFrame(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:calm?'auto':'smooth'}))}}}
+async function sendHalf(){if(sending)return;sending=true;const me=turnNo,g=role==='b',c0=code;openFriend();linkUI();say('Sending...');let msg='';
+ try{const photo=await b64(await halfBlob());
+  if(g){await call({action:'join',code:c0,photo});INVITE.set('');if(me===turnNo){sent=true;msg='Sent to your friend!'}}
+  else{const q=await call({action:'create',photo});if(me!==turnNo)call({action:'delete',code:q.code}).catch(()=>{});
+   else{code=q.code;WAIT.set({code,until:q.expires_at});remember();waitFor(code)}}}
+ catch(e){msg=e.message}sending=false;if(me===turnNo)say(msg);linkUI()}
+async function sendUrl(){openFriend();if(!navigator.share)return $('copy').click();
+ try{await navigator.share({title:'Kendi Booth',text:'Take the other half of our photo strip!',url:$('url').value});say('Now wait for your friend. Their shots land here.')}catch(e){if(e.name!=='AbortError'&&e.name!=='InvalidStateError')$('copy').click()}}
+/* after a refresh: offer the two-place strip again, from the halves behind the link */
+async function findWaiting(){const w=WAIT.get();if(!w||role==='b')return;if(!(w.until>new Date().toISOString()))return WAIT.set(null);
+ try{const s=await call({action:'status',code:w.code}),a=await getHalf('a',w.code),b=s.has_guest?await getHalf('b',w.code):null;
+  if(kept||code||role==='b'||!$('room').hidden||$('booth').classList.contains('live'))return;back={...w,a,b};hold(true);say(b?"Your friend's shots are in! Tap Back to my strip.":'Your two-place strip is still waiting for your friend. Tap Back to my strip.');if(scrollY<10)$('resume').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})}
+ catch(e){if(e.status===404)WAIT.drop(w.code)}}
+function reopen(){const w=back;back=null;$('mode').value='duo';setLayout(LAYOUTS[w.lay]?.cells.length===4?w.lay:0,true);frame=FRAMES[w.frame]?w.frame:0;[...$('frames').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===frame));
+ role='a';friend=w.b;clear();filts.fill(0);src='file';w.a.forEach((k,i)=>shots[i]=k);stk=w.stk||[];ink=[];inkB=[];hist=[];sel=-1;code=w.code;sent=false;linkOn=true;develop(false);if(openTab!=='save')tab('save');if(!w.b){waitFor(w.code);look()}linkUI()}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('url').value);say('Link copied.')}catch{$('url').select();say('Press and hold the link to copy it.')}};
-$('sharel').hidden=!navigator.share;$('sharel').onclick=()=>navigator.share({title:'Kendi Booth',text:'Take the other half of our photo strip!',url:$('url').value}).catch(()=>{});
-$('wipe').onclick=async()=>{try{await call({action:'delete',code});clearInterval(poll);code='';linkOn=false;if(role==='b')sent=false;linkUI();say('Deleted. Nothing of yours is stored anymore.')}catch(e){say(e.message)}};
+$('wipe').onclick=async()=>{try{await call({action:'delete',code});clearInterval(poll);WAIT.drop(code);code='';linkOn=false;if(role==='b')sent=false;linkUI();say('Deleted. Nothing of yours is stored anymore.')}catch(e){say(e.message)}};
 
 /* ---------- SHARE A FINISHED STRIP: the friend sees the front and can flip it ---------- */
 const mineLinks=()=>{try{return JSON.parse(localStorage.getItem('links')||'{}')}catch{return{}}},keepLinks=m=>{try{localStorage.setItem('links',JSON.stringify(m))}catch{}};
@@ -953,15 +985,15 @@ let made=null;
 const qrTo=(id,url)=>import('./vendor/qrcode.mjs').then(({qrcode,default:d})=>{const q=(qrcode||d)(0,'M');q.addData(url);q.make();$(id).src=q.createDataURL(6,12);$(id).hidden=false}).catch(()=>$(id).hidden=true);
 async function shareStrip(){
  if(shots.slice(0,cells.length).some(q=>!q))return say("Wait for your friend's shots first, then share the whole strip.");
- const note=$('note').value.trim()||inkB.length;if(!made||made.edits!==edits){const all=document.querySelectorAll('.sharebtn');all.forEach(b=>b.disabled=true);say('Making your link...');
+ const note=$('note').value.trim()||inkB.length;if(!made||made.edits!==edits){const all=document.querySelectorAll('.sharebtn');all.forEach(b=>b.disabled=true);say('Making your link...');const at=edits;
   try{sel=-1;const front=await b64(await small(full(1)));let back=null;if(note){backside();back=await b64(await small($('back')))}
-   const q=await call({action:'share',front,back});made={...q,url:location.origin+location.pathname+'#s-'+q.code,back:!!note,edits};const m=mineLinks();for(const c in m)if(m[c].until<new Date().toISOString())delete m[c];m[q.code]={key:q.key,until:q.expires_at};keepLinks(m);saved=true;say('')}
+   const q=await call({action:'share',front,back});made={...q,url:location.origin+location.pathname+'#s-'+q.code,back:!!note,edits:at};const m=mineLinks();for(const c in m)if(m[c].until<new Date().toISOString())delete m[c];m[q.code]={key:q.key,until:q.expires_at};keepLinks(m);saved=at===edits;say('')}
   catch(e){return say(e.message)}finally{all.forEach(b=>b.disabled=false)}}
  $('gurl').value=$('gopen').href=made.url;$('gshare').hidden=!navigator.share;qrTo('gqr',made.url);
  $('gavemsg').textContent=(made.back?'Your note is on the back. They tap "See the back" to see it. ':'There is nothing on the back. Add a note or a drawing under Note. ')+`Anyone with the link can see it until ${day(made.expires_at)}.`;$('gave').showModal()}
 document.querySelectorAll('.sharebtn').forEach(b=>b.onclick=shareStrip);
 $('gcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('gurl').value);$('gcopy').textContent='Copied!';setTimeout(()=>$('gcopy').textContent='Copy link',1800)}catch{$('gurl').select()}};
-$('gshare').onclick=()=>navigator.share({title:'Kendi Booth',text:made.back?'I made you a photo strip. Check the back!':'I made you a photo strip!',url:made.url}).catch(()=>{});
+$('gshare').onclick=()=>navigator.share({title:'Kendi Booth',text:made.back?'I made you a photo strip. Check the back!':'I made you a photo strip!',url:made.url}).then(()=>{$('gshare').textContent='Shared!';setTimeout(()=>$('gshare').textContent=gshareT,1800)},e=>{if(e.name!=='AbortError'&&e.name!=='InvalidStateError')$('gcopy').click()});const gshareT=$('gshare').textContent;
 $('gclose').onclick=()=>$('gave').close();
 async function dropLink(c){const m=mineLinks();await call({action:'delete',code:c,key:m[c]?.key});delete m[c];keepLinks(m)}
 $('gwipe').onclick=async()=>{try{await dropLink(made.code);made=null;$('gave').close();say('Link deleted. It no longer opens.')}catch(e){$('gavemsg').textContent=e.message}};
@@ -976,7 +1008,9 @@ async function openGift(){const m=location.hash.match(/^#s-([A-Za-z0-9]{20})$/);
  catch(e){$('gh').textContent='Oh no';$('gmsg').textContent=e.message;$('ghome').hidden=false}}
 addEventListener('hashchange',()=>{if(/^#[rs]-/.test(location.hash))location.reload()});
 openGift();
-async function openLink(){const m=location.hash.match(/^#r-([A-Za-z0-9]{20})$/);if(!m)return;code=m[1];role='b';say('Opening your friend\'s link...');try{if((await call({action:'status',code})).has_guest)throw Error('Someone already filled the other half.');friend=await getHalf('a');$('mode').value='duo';if(cells.length!==4)setLayout(0,true);$('guest').hidden=false;say('')}catch(e){code='';role='a';friend=null;say(e.message)}history.replaceState(null,'',location.pathname)}
+async function openLink(){const c=location.hash.match(/^#r-([A-Za-z0-9]{20})$/)?.[1]||INVITE.get();if(!c)return findWaiting();const go=['start','demo','up'].map($);go.forEach(b=>b.disabled=true);code=c;role='b';say('Opening your friend\'s link...');
+ try{if((await call({action:'status',code:c})).has_guest)throw Object.assign(Error('Someone already filled the other half.'),{status:409});friend=await getHalf('a',c);INVITE.set(c);$('mode').value='duo';if(cells.length!==4)setLayout(0,true);$('guest').hidden=false;say('')}
+ catch(e){if(e.status)INVITE.set('');else INVITE.set(c);code='';role='a';friend=null;say(e.message)}go.forEach(b=>b.disabled=false);history.replaceState(null,'',location.pathname)}
 
 const ready=Promise.all([document.fonts.load('60px "Pinyon Script"'),document.fonts.load('30px "Archivo Narrow"'),document.fonts.load('40px "Gochi Hand"'),document.fonts.load('40px "Bagel Fat One"'),PAIR.decode(),EARS.decode(),...CANDY.map(c=>c.img.decode())]).catch(()=>{});
 ready.then(()=>{$('lfilt').append(...FILTERS.map((f,i)=>{const k=sample(0),t=canvas(128,90),c=t.getContext('2d');c.drawImage(k,0,0,128,90);filter(c,f,0,0,128,90);return el('button',{onclick(){filt=i;marks()}},t,f.n)}));[...$('filters').children].forEach((b,i)=>{const o=$('lfilt').children[i].querySelector('canvas'),t=canvas(128,90);t.getContext('2d').drawImage(o,0,0);b.prepend(t)});marks();try{const n=+localStorage.getItem('layout');if(n&&LAYOUTS[n])setLayout(n,true)}catch{}openLink();choose($('frames'),FRAMES.slice(0,-1).map(f=>{const k=canvas(180,132),c=k.getContext('2d');c.scale(.3,.3);f.paint(c);c.drawImage(sample(0),36,36,528,368);return[k,f.name]}),()=>frame,i=>frame=i);try{if(localStorage.getItem('theme')==='ny')theme(true,true)}catch{}paint()});
