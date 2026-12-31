@@ -625,22 +625,29 @@ async function watch(){
    await wait(45)}
  }catch{finder=null;prop=0;marks();say("Try-ons couldn't run on this phone. Filters still work.")}
  note('');faces=[];seen=[];watching=false}
-/* The finder is always a little late. So each result also gets a speed, and glide() aims at where the face should be by now.
- A still face is smoothed a lot, so props don't shake; a moving one only a little, so they don't trail behind */
+/* The finder is always a little late. So with a try-on, the camera picture is held back by about that much, never more than 0.17 seconds,
+ and the props are placed where the face was in that same picture. A still face is smoothed a lot, so props don't shake */
+let reel=[],cam=null,late=120;
+function hold1(){const v=$('vid'),w=v.videoWidth,h=v.videoHeight,now=performance.now();if(!w)return;
+ let k=reel.length>7||reel[0]&&reel[1]&&reel[1].t<=now-late?reel.shift():canvas(w,h);if(k.width!==w||k.height!==h){reel=[];k=canvas(w,h)}k.getContext('2d').drawImage(v,0,0);k.t=now;reel.push(k);
+ cam=reel[0];for(const q of reel)if(q.t<=now-late)cam=q}
+const mix=(a,b,k)=>a.map((q,i)=>[q[0]+(b[i][0]-q[0])*k,q[1]+(b[i][1]-q[1])*k]);
+/* where a found face was at time t: between two results if we have them, or a short guess past the newest */
+const where=(n,t,sure)=>{let b=n;while(b.p&&b.p.t>=t)b=b.p;if(t<b.t&&b.p)return mix(b.p,b,(t-b.p.t)/(b.t-b.p.t));const lead=t>n.t?Math.min(t-n.t,180)*sure:0;return b.map(q=>[q[0]+n.v[0]*lead,q[1]+n.v[1]*lead])};
 const mid=q=>[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2],wide=q=>Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1])||1;
 const near=(list,n)=>{const m=mid(n);let b=null,d=wide(n)*2.2;for(const o of list){const q=mid(o),e=Math.hypot(q[0]-m[0],q[1]-m[1]);if(e<d){d=e;b=o}}return b};
-const met=(got,t)=>got.map(n=>{const o=near(seen,n),m=mid(n);n.t=t;n.v=[0,0];if(o&&t>o.t&&t-o.t<600){const p=mid(o);n.v=[0,1].map(i=>o.v[i]*.35+(m[i]-p[i])/(t-o.t)*.65)}return n});
+const met=(got,t)=>got.map(n=>{const o=near(seen,n),m=mid(n);n.t=t;n.v=[0,0];if(o&&t>o.t&&t-o.t<600){n.p=o;if(o.p)o.p.p=null;late+=(Math.max(50,Math.min(170,performance.now()-t+t-o.t))-late)*.15;const p=mid(o);n.v=[0,1].map(i=>o.v[i]*.35+(m[i]-p[i])/(t-o.t)*.65)}return n});
 let glid=0;
 const glide=()=>{const now=performance.now(),dt=Math.min(60,now-glid);glid=now;T=now/1000;faces=seen.map(n=>{
- const d=wide(n),go=Math.hypot(...n.v)*1000/d,sure=Math.min(1,Math.max(0,(go-.25)/.8)),lead=Math.min(now-n.t+15,180)*sure,o=near(faces,n);
- const goal=n.map(q=>[q[0]+n.v[0]*lead,q[1]+n.v[1]*lead]);if(!o)return Object.assign(goal,{at:now,m:mid(goal),u:[0,0],w:0,wv:0,b:0,bv:0});
- const k=1-Math.exp(-dt/(110-78*sure)),f=goal.map((q,i)=>[o[i][0]+(q[0]-o[i][0])*k,o[i][1]+(q[1]-o[i][1])*k]),m=mid(f),s=dt/1000;
+ const d=wide(n),go=Math.hypot(...n.v)*1000/d,sure=Math.min(1,Math.max(0,(go-.25)/.8)),o=near(faces,n);
+ const goal=where(n,cam?cam.t:now,sure);if(!o)return Object.assign(goal,{at:now,m:mid(goal),u:[0,0],w:0,wv:0,b:0,bv:0});
+ const k=1-Math.exp(-dt/(100-92*sure)),f=goal.map((q,i)=>[o[i][0]+(q[0]-o[i][0])*k,o[i][1]+(q[1]-o[i][1])*k]),m=mid(f),s=dt/1000;
  /* loose parts are springs pushed by the head speeding up and slowing down */
  const u=s?[0,1].map(i=>o.u[i]*.6+(m[i]-o.m[i])/d/s*.4):o.u,push=s?[0,1].map(i=>Math.max(-45,Math.min(45,(u[i]-o.u[i])/s))):[0,0],lim=x=>Math.max(-.6,Math.min(.6,x));
  const wv=o.wv+(-95*o.w-6*o.wv+push[0])*s,bv=o.bv+(-170*o.b-8*o.bv+push[1])*s;return Object.assign(f,{at:o.at,m,u,wv,bv,w:lim(o.w+wv*s),b:lim(o.b+bv*s)})})};
 /* one frame: mirrored video + props, no filter (the filter is added on top, so it can still be changed later) */
 function frameOf(w,h,k=canvas(w,h)){const v=$('vid'),c=k.getContext('2d'),mir=face==='user';if(!v.videoWidth)return k;
- c.save();if(mir){c.translate(w,0);c.scale(-1,1)}cover(c,v,0,0,w,h);c.restore();
+ c.save();if(mir){c.translate(w,0);c.scale(-1,1)}cover(c,prop&&cam||v,0,0,w,h);c.restore();
  if(prop){const s=Math.max(w/v.videoWidth,h/v.videoHeight),ox=(v.videoWidth-w/s)/2,oy=(v.videoHeight-h/s)/2,m=([x,y])=>{const X=(x-ox)*s;return[mir?w-X:X,(y-oy)*s]};
   for(const f of faces){let[l,r,jl,jr,nose]=f.map(m);if(l[0]>r[0]){[l,r]=[r,l];[jl,jr]=[jr,jl]}PROPS()[prop].draw(c,{x:(l[0]+r[0])/2,y:(l[1]+r[1])/2,d:Math.hypot(r[0]-l[0],r[1]-l[1]),a:Math.atan2(r[1]-l[1],r[0]-l[0]),jl,jr,nose,w:mir?-f.w:f.w,b:f.b,pop:age(f)})}}
  return k}
@@ -648,13 +655,13 @@ function frameOf(w,h,k=canvas(w,h)){const v=$('vid'),c=k.getContext('2d'),mir=fa
 const age=f=>{const q=(performance.now()-f.at)/1000;return q>.8?1:1-Math.exp(-7*q)*Math.cos(13*q)};
 let last=0,slow=0;
 function tick(t=0){if(!stream)return;requestAnimationFrame(tick);if(t-last<30)return;const gap=t-last;last=t;const k=$('live'),a=performance.now();
- if(prop)glide();frameOf(k.width,k.height,k);filter(k.getContext('2d'),FILTERS[filt],0,0,k.width,k.height);
+ if(prop){hold1();glide()}else if(cam){reel=[];cam=null}frameOf(k.width,k.height,k);filter(k.getContext('2d'),FILTERS[filt],0,0,k.width,k.height);
  /* a phone that can't keep up gets a smaller preview; the saved shots stay full size */
  if(gap<1000&&(gap>70||performance.now()-a>28))slow++;else slow=Math.max(0,slow-1);if(slow>25&&k.width>400){k.width=Math.round(k.width/1.5);k.height=Math.round(k.height/1.5);slow=0}}
 
 /* ---------- SHOOTING ---------- */
 function snap(im,w=1056,h=736){const k=canvas(w,h);cover(k.getContext('2d'),im,0,0,w,h);return k}
-const stopCam=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;faces=[];seen=[];$('vid').srcObject=null};
+const stopCam=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;faces=[];seen=[];$('vid').srcObject=null;reel=[];cam=null};
 async function openCam(){stopCam();const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1280},height:{ideal:960}},audio:false});stream=s;const v=$('vid');v.srcObject=s;await v.play();tick();if(prop)watch()}
 let want=null;
 const busy=b=>{$('booth').classList.toggle('live',b);$('idle').hidden=b;$('busy').hidden=!b};
