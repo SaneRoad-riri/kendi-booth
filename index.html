@@ -673,12 +673,12 @@ const lamps=(n,of=0)=>{if(of)$('lamps').replaceChildren(...Array.from({length:of
 /* the preview takes the shape of the space being filled */
 const aim=i=>{const[w,h]=size(i),k=$('live'),a=w/h;k.width=a>1?792:Math.round(792*a);k.height=a>1?Math.round(792/a):792;const q=document.querySelector('.screen');q.style.aspectRatio=a;q.style.width=a<1?`min(100%, ${Math.round(a*(innerWidth<760?46:64))}vh)`:''};
 async function shoot(list){
- audio();const me=run=Date.now(),v=$('vid');show('booth');busy(true);away();aim(list[0]);lamps(0,list.length);$('card').hidden=false;$('card').textContent='Asking for your camera...';
+ audio();const me=run=Date.now(),v=$('vid'),again=!!shots[list[0]];show('booth');busy(true);away();aim(list[0]);lamps(0,list.length);$('card').hidden=false;$('card').textContent='Asking for your camera...';
  try{if(!navigator.mediaDevices?.getUserMedia)throw 0;await openCam()}
- catch(e){if(run!==me)return;const back=list.length===1&&shots[0];idle();src='file';
+ catch(e){if(run!==me)return;const back=again;idle();src='file';
   say(e?.name==='NotFoundError'?"No camera found. Use your own photos instead.":"The camera is blocked. Allow it in your browser's site settings, or tap \"Use my photos\". If you opened this inside Messenger or Instagram, open it in Safari or Chrome instead.");if(back)show('room');return}
  if(run!==me){return stopCam()}
- src='camera';say('');$('card').hidden=true;$('go').hidden=false;$('go').textContent=list.length>1?'Take my shots':'Retake this shot';await new Promise(r=>want=r);if(run!==me)return;$('go').hidden=true;scrollTo({top:0,behavior:'smooth'});const deck=[...DECKS[$('deck').value]].sort(()=>Math.random()-.5);
+ src='camera';say('');$('card').hidden=true;$('go').hidden=false;$('go').textContent=again?'Retake this shot':list.length>1?'Take my shots':'Take my shot';await new Promise(r=>want=r);if(run!==me)return;$('go').hidden=true;scrollTo({top:0,behavior:'smooth'});const deck=[...DECKS[$('deck').value]].sort(()=>Math.random()-.5);
  for(let n=0;n<list.length;n++){const i=list[n];lamps(n);aim(i);
   $('card').hidden=false;$('card').textContent=prompts?deck[n%deck.length]:list.length>1?`Shot ${n+1} of ${list.length}`:'Get ready';await wait(prompts?2300:1100);if(run!==me)return;
   $('card').hidden=true;const clip=[];
@@ -687,7 +687,7 @@ async function shoot(list){
    if(run!==me)return}
   $('count').textContent='';click();shots[i]=frameOf(...size(i));filts[i]=filt;clips[i]=clip;
   $('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');lamps(n+1);await wait(700);if(run!==me)return}
- idle();develop(list.length>1)}
+ idle();develop(!again)}
 const mine=()=>duo()?(role==='b'?[2,3]:[0,1]):cells.map((_,i)=>i);
 const theirs=()=>role==='b'?[0,1]:[2,3];
 const place=()=>{if(friend)theirs().forEach((n,i)=>{shots[n]=friend[i];clips[n]=null;filts[n]=0})};
