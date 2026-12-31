@@ -318,7 +318,7 @@ footer p{max-width:36em;margin:auto}
  <div class="duo"><img id="pair2" alt="Two cherries on one stem, labelled you and your friend"><span class="tag" style="left:12%;bottom:18%">you</span><span class="tag" style="right:4%;bottom:26%">your friend</span></div></div>
 </section>
 </main>
-<footer><img class="bow" alt="" style="width:120px"><p>Your photos stay in your browser unless you make a link. Friend links are deleted after 24 hours and shared strips after 7 days, or sooner if you tap delete. Save your strip before you close the page.</p></footer>
+<footer><img class="bow" alt="" style="width:120px"><p>Your photos stay in your browser unless you make a link. Friend links are deleted after 24 hours and shared strips after 7 days, or sooner if you tap delete. Save your strip before you close the page. We count visits and taps to improve the booth, never your photos, name or notes.</p></footer>
 <dialog id="ask" class="dlg"><p>Your photos aren't saved yet. If you take new ones, these will be gone.</p><div class="two"><button id="stay">Keep these</button><button class="main" id="fresh">Take new photos</button></div></dialog>
 <dialog id="gave" class="dlg"><h2 style="font-size:56px">Your link</h2><p id="gavemsg"></p><img id="gqr" alt="QR code for your strip" width="180" height="180" style="border:1.5px solid var(--ink)"><input type="text" id="gurl" readonly aria-label="Link to your strip"><div class="two" style="margin:12px 0"><button id="gcopy">Copy link</button><button class="main" id="gshare">Share link</button></div><a class="btn" id="gopen" target="_blank" rel="noopener" style="width:100%;text-decoration:none;margin-bottom:10px">See what they'll see</a><div class="two"><button id="gwipe">Delete link</button><button id="gclose">Close</button></div></dialog>
 <dialog id="send" class="dlg" aria-label="Share or save your strip">
@@ -331,6 +331,7 @@ footer p{max-width:36em;margin:auto}
 </dialog>
 <dialog id="show" class="dlg"><p id="showmsg"></p><img id="showimg" alt="Your finished picture"><div class="ctl" style="margin-bottom:10px"><button class="main" id="sharef" hidden>Save to Photos or share</button><button id="savef" hidden>Download</button></div><button id="closeshow">Close</button></dialog>
 
+<script src="stats.js"></script>
 <script src="art.js"></script>
 <script>
 {
@@ -675,7 +676,7 @@ const aim=i=>{const[w,h]=size(i),k=$('live'),a=w/h;k.width=a>1?792:Math.round(79
 async function shoot(list){
  audio();const me=run=Date.now(),v=$('vid'),again=!!shots[list[0]];show('booth');busy(true);away();aim(list[0]);lamps(0,list.length);$('card').hidden=false;$('card').textContent='Asking for your camera...';
  try{if(!navigator.mediaDevices?.getUserMedia)throw 0;await openCam()}
- catch(e){if(run!==me)return;const back=again;idle();src='file';
+ catch(e){if(run!==me)return;stat('blocked');const back=again;idle();src='file';
   say(e?.name==='NotFoundError'?"No camera found. Use your own photos instead.":"The camera is blocked. Allow it in your browser's site settings, or tap \"Use my photos\". If you opened this inside Messenger or Instagram, open it in Safari or Chrome instead.");if(back)show('room');return}
  if(run!==me){return stopCam()}
  src='camera';say('');$('card').hidden=true;$('go').hidden=false;$('go').textContent=again?'Retake this shot':list.length>1?'Take my shots':'Take my shot';await new Promise(r=>want=r);if(run!==me)return;$('go').hidden=true;scrollTo({top:0,behavior:'smooth'});const deck=[...DECKS[$('deck').value]].sort(()=>Math.random()-.5);
@@ -707,6 +708,7 @@ function setLayout(n,quiet){if(duo()&&LAYOUTS[n].cells.length!==4)return say('Tw
  if(quiet)return;hist=[];const have=shots.filter(Boolean).length;if(have&&have<cells.length&&!duo()){const got=shots.filter(Boolean),k=got.length;for(let i=k;i<cells.length;i++){shots[i]=shots[i%k];clips[i]=clips[i%k];filts[i]=filts[i%k]}say('Some photos repeat to fill this layout. Retake any of them under Photos.')}
  redoButtons();paint()}
 function develop(fresh){
+ if(fresh)stat('strip',{source:{camera:'Camera',sample:'Sample'}[src]||'Own photos',layout:LAYOUTS[lay].n,filter:FILTERS[filts[mine()[0]]]?.n});
  if(fresh){stk=bag.map((k,n)=>{const q=spots();return{k,x:q[n%q.length][0],y:q[n%q.length][1],s:170*U,r:(n%2?.2:-.2)}});ink=[];inkB=[];hist=[];sel=-1;$('flip').classList.remove('f')}
  const f=$('flip');f.classList.remove('print');f.classList.toggle('load',fresh&&!calm);$('room').classList.toggle('rise',fresh);
  show('room');hand=false;if(fresh)tuck(false,true);hold(false);away();$('t-save').hidden=!duo();if(!duo()&&openTab==='save')tab('layout');if(fresh)resetLink();linkUI();redoButtons();saved=false;
@@ -815,11 +817,11 @@ $('resume').onclick=()=>develop(false);
 function renew(){if(!kept)return;hold(false);made=null;$('note').value='';if(role==='b'&&!sent)return;resetLink();code='';role='a';friend=null;linkOn=false;$('guest').hidden=true}
 
 /* ---------- BUTTONS ---------- */
-$('start').onclick=()=>{renew();clear();shoot(mine())};
+$('start').onclick=()=>{stat('start');renew();clear();shoot(mine())};
 $('stop').onclick=()=>{const had=shots.some((s,i)=>s&&mine().includes(i))&&mine().every(i=>shots[i]);idle();if(had)show('room')};
 $('go').onclick=()=>want?.(true);
 $('swap').onclick=async()=>{face=face==='user'?'environment':'user';try{await openCam()}catch{face='user';try{await openCam()}catch{idle();say('The camera stopped. Try again.')}}};
-$('demo').onclick=async()=>{audio();await ready;renew();clear();src='file';mine().forEach(i=>shots[i]=snap(sample(i%4),...size(i)));say('');develop(true)};
+$('demo').onclick=async()=>{audio();await ready;renew();clear();src='sample';mine().forEach(i=>shots[i]=snap(sample(i%4),...size(i)));say('');develop(true)};
 $('up').onchange=e=>{useFiles([...e.target.files]);e.target.value=''};
 $('one').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{shots[oneAt]=snap(await load(f),...size(oneAt));clips[oneAt]=null;say('');paint()}catch(x){say(x.message)}};
 $('own').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{const im=await load(f),k=canvas(300,300),s=Math.min(300/im.width,300/im.height);k.getContext('2d').drawImage(im,150-im.width*s/2,150-im.height*s/2,im.width*s,im.height*s);const c=mk('My drawing',k.toDataURL());await c.img.decode();CANDY.push(c);candies();drop(CANDY.length-1)}catch(x){say(x.message)}};
@@ -913,7 +915,7 @@ async function prep(n){kind=n;kindGo.forEach(f=>f());const q=KINDS[n],id=++job,o
  $('sendgo').textContent=(first?'Share ':'Download ')+q.it;$('sendalt').textContent=first?'Download':'Share';$('sendalt').hidden=!can;$('sendgo').disabled=$('sendalt').disabled=false;
  $('sendgo').onclick=first?pass:keepIt;$('sendalt').onclick=first?keepIt:pass;
  $('sendhint').textContent=n===0&&!moves()?'Nothing moves here yet. Add candy, or take your shots with the camera.':first?'To keep it in your photos, tap Share, then Save Image.':''}
-const done=()=>{if(!KINDS[kind].back)saved=true};
+const done=()=>{stat('save',{kind:KINDS[kind].n,frame:FRAMES[frame].name});if(!KINDS[kind].back)saved=true};
 const keepIt=()=>{el('a',{href:out.u,download:out.f.name}).click();done();$('sendhint').textContent='Saved to your downloads.'};
 const pass=()=>navigator.share({files:[out.f]}).then(done,e=>{if(e.name!=='AbortError'){keepIt();$('sendhint').textContent='Sharing did not open, so it was saved to your downloads.'}});
 $('save').onclick=()=>{if(sel>=0){sel=-1;draw()}$('sendimg').removeAttribute('src');$('sizes2').lastElementChild.hidden=!($('note').value.trim()||inkB.length);$('sendmore').open=false;$('send').showModal();prep(chose&&kind<2?kind:moves()?0:1)};
@@ -927,6 +929,7 @@ seg($('dims'),['2D','3D'],i=>flat===!i,i=>{flat=!i;fitting();try{localStorage.se
 const API='https://nvetevfkpaebautvyenb.supabase.co/functions/v1/kendi-booth',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im52ZXRldmZrcGFlYmF1dHZ5ZW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjgyMzcsImV4cCI6MjExMjY0NDIzN30.OKoTjvTh5EF_5JoVmStOZfy2XaldnnlGwcFLsMSMpao';
 async function call(body){let r;try{r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+KEY,apikey:KEY},body:JSON.stringify(body)})}catch{throw Error('No connection. Check your internet and try again.')}
  if(!r.ok){const e=await r.json().catch(()=>({}));throw Object.assign(Error(e.error||'The booth had a hiccup. Try again.'),{status:r.status})}
+ const did={share:'link',create:'invite',join:'joined'}[body.action];if(did)stat(did);
  return r.headers.get('content-type')?.includes('image')?r.blob():r.json()}
 const b64=async b=>{const u=new Uint8Array(await b.arrayBuffer());let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t)};
 let sent=false,poll=0,linkOn=false;
@@ -975,6 +978,7 @@ async function openGift(){const m=location.hash.match(/^#s-([A-Za-z0-9]{20})$/);
   if(mineLinks()[c]){$('gdel').hidden=false;$('gdel').onclick=async()=>{try{await dropLink(c);$('gflip').hidden=$('gbar').hidden=true;$('ghome').hidden=false;$('gmsg').textContent='Link deleted. It no longer opens.'}catch(e){$('gmsg').textContent=e.message}}}}
  catch(e){$('gh').textContent='Oh no';$('gmsg').textContent=e.message;$('ghome').hidden=false}}
 addEventListener('hashchange',()=>{if(/^#[rs]-/.test(location.hash))location.reload()});
+stat('visit',{page:/^#s-/.test(location.hash)?'Shared strip':/^#r-/.test(location.hash)?'Friend invite':'Home'});
 openGift();
 async function openLink(){const m=location.hash.match(/^#r-([A-Za-z0-9]{20})$/);if(!m)return;code=m[1];role='b';say('Opening your friend\'s link...');try{if((await call({action:'status',code})).has_guest)throw Error('Someone already filled the other half.');friend=await getHalf('a');$('mode').value='duo';if(cells.length!==4)setLayout(0,true);$('guest').hidden=false;say('')}catch(e){code='';role='a';friend=null;say(e.message)}history.replaceState(null,'',location.pathname)}
 
