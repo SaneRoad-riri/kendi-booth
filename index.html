@@ -53,7 +53,7 @@ input[type=text],textarea,select{font:18px "Archivo Narrow","Arial Narrow",Arial
 .screen video{position:absolute;width:2px;height:2px;opacity:0}
 .screen canvas{position:absolute;inset:0;width:100%;height:100%}
 .ic{position:absolute;top:8px;min-height:44px;width:44px;padding:0;border-radius:50%;z-index:2}.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pick{display:grid;gap:6px;font-size:16px}
+.pick{display:grid;gap:6px;font-size:16px}.tryhd{display:flex;align-items:center;justify-content:space-between}#dims button{min-width:58px;min-height:44px;font-size:16px}
 .lay button{min-width:78px;font-size:15px;justify-content:flex-end}.lay canvas{width:auto;height:64px}
 .seg{display:flex}.seg button{flex:1 1 0;padding-inline:6px;border-radius:0;margin-left:-1.5px}.seg button:first-child{margin-left:0;border-radius:2px 0 0 2px}.seg button:last-child{border-radius:0 2px 2px 0}.seg [aria-pressed=true],.lay [aria-pressed=true]{background:var(--red);color:var(--cream)}
 details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:center;text-decoration:underline;text-underline-offset:4px}
@@ -155,7 +155,7 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
    <div class="ctl" id="busy" hidden>
     <button class="main" id="go" hidden>Take my shots</button>
     <div class="pick"><span>Filter</span><div class="chips" id="lfilt"></div></div>
-    <div class="pick"><span>Try on</span><div class="chips" id="lprop"></div></div>
+    <div class="pick"><div class="tryhd"><span>Try on</span><div class="seg" id="dims" role="group" aria-label="Try-on style"></div></div><div class="chips" id="lprop"></div></div>
     <div class="pick"><span>Countdown</span><div class="seg" id="secs"></div></div>
     <button class="ptog" aria-pressed="true">Prompts: on</button>
    </div>
@@ -483,7 +483,7 @@ function fit(c,t,x,y,max,size,font){do c.font=size+'px '+font;while(c.measureTex
 function base(c,o={}){
  const f=FRAMES[frame],t=o.t??0;c.save();c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);f.paint(c);
  cells.forEach((q,i)=>{const[x,y,w,h]=q;c.save();shapePath(c,q);c.clip();
-  const im=o.live&&clips[i]?.length?clips[i][Math.floor(t*clips[i].length)%clips[i].length]:shots[i];
+  const im=o.live&&clips[i]?.length?clips[i][Math.round((1-Math.abs(2*t-1))*(clips[i].length-1))]:shots[i];
   if(im){cover(c,im,x,y,w,h,o.live&&!clips[i]?1.04+.04*Math.sin(t*6.283):1);filter(c,FILTERS[filts[i]],x,y,w,h)}
   else{c.fillStyle='#f6d5d3';c.fillRect(x,y,w,h);put(c,5,x+w/2,y+h*.4,150);c.fillStyle=RED;c.textAlign='center';c.font='30px "Archivo Narrow",Arial';c.fillText("saved for a friend's shot",x+w/2,y+h*.71)}
   c.restore()});
@@ -498,9 +498,20 @@ const FONTS=[['Script','"Pinyon Script",cursive',1.3],['Bubble','"Bagel Fat One"
 const face1=s=>`${s.s*.4*FONTS[s.f][2]}px ${FONTS[s.f][1]}`;
 const box=s=>{ruler.font=face1(s);return[ruler.measureText(s.t).width+s.s*.14,s.s*.56]};
 function words(c,s){c.font=face1(s);c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.save();c.shadowColor='#1c050888';c.shadowBlur=s.s*.05*c.canvas.width/W;c.strokeStyle=lum(s.c)>.5?'#5a0716':'#fffbf0';c.lineWidth=s.s*(s.f?.075:.05);c.strokeText(s.t,0,0);c.restore();c.fillStyle=s.c;c.fillText(s.t,0,0)}
+/* how each candy moves in the GIF. t goes 0 to 1 and every move ends where it began, so the loop has no jump */
+const about=(c,x,y,a,sx=1,sy=1)=>{c.translate(x,y);c.rotate(a);c.scale(sx,sy);c.translate(-x,-y)};
+function jig(c,s,t){const q=t*6.2832,z=s.s,j=Math.abs(Math.sin(q)),k=s.t?-1:s.k;
+ if(k===-1){c.translate(0,-z*.03*Math.sin(q));about(c,0,0,.035*Math.sin(q),1+.035*Math.sin(q*2),1+.035*Math.sin(q*2))}
+ else if(k===0)about(c,z*.18,-z*.45,.24*Math.sin(q));
+ else if(k===5){const b=.13*Math.max(0,Math.sin(q*2))**2;about(c,0,0,.06*Math.sin(q),1+b,1+b)}
+ else if(k===6)about(c,0,0,.42*Math.sin(q));
+ else if(k===7)about(c,0,-z*.05,.09*Math.sin(q),1+.06*Math.sin(q*2),1-.05*Math.sin(q*2));
+ else{c.translate(0,-z*.13*j);about(c,0,z*.42,.1*Math.sin(q),1.07-.1*j,.93+.12*j)}}
+/* one small sparkle that opens and closes beside each candy or word */
+function glint(c,s,w,t){t=(t%1+1)%1;if(t>.45)return;const r=s.s*.15*Math.sin(t/.45*3.1416);c.translate(w*.4,-s.s*(s.t?.24:.34));c.rotate(t*1.4);c.fillStyle='#fff';c.shadowColor='#ffcf6b';c.shadowBlur=r*.8*c.canvas.width/W;c.beginPath();for(let i=0;i<8;i++){const a=i*.7854,z=i%2?r*.2:r;c.lineTo(Math.cos(a)*z,Math.sin(a)*z)}c.fill()}
 function over(c,o={}){const t=o.t??0;c.save();c.setTransform(c.canvas.width/W,0,0,c.canvas.height/H,0,0);
  ink.forEach(k=>stroke(c,k));
- stk.forEach((s,i)=>{c.save();c.translate(s.x,s.y);c.rotate(s.r+(o.live?Math.sin((t+i*.23)*6.283)*.13:0));const[bw,bh]=s.t?box(s):[s.s,s.s];if(s.t)words(c,s);else c.drawImage(CANDY[s.k].img,-s.s/2,-s.s/2,s.s,s.s);
+ stk.forEach((s,i)=>{c.save();c.translate(s.x,s.y);c.rotate(s.r);if(o.live)jig(c,s,t+i*.23);const[bw,bh]=s.t?box(s):[s.s,s.s];if(s.t)words(c,s);else c.drawImage(CANDY[s.k].img,-s.s/2,-s.s/2,s.s,s.s);if(o.live)glint(c,s,bw,t+i*.37);
   if(o.sel&&i===sel){c.strokeStyle='#4a35d8';c.lineWidth=5;c.setLineDash([12,9]);c.strokeRect(-bw/2-6,-bh/2-6,bw+12,bh+12)}c.restore()});
  c.restore()}
 const render=(c,o)=>{base(c,o);over(c,o)};
@@ -529,24 +540,75 @@ function backside(){const c=$('back').getContext('2d');fill(c,CR);c.strokeStyle=
 const paintB=()=>{saved=false;edits++;backside()};
 
 /* ---------- FACE PROPS: found on this device, nothing is sent anywhere ---------- */
-const PROPS=[
+/* T is the clock. A face f has f.w, how far loose things swing, and f.b, how far they bounce; both come from how the head moves */
+let T=0;const osc=(n,p=0)=>Math.sin(T*n+p);
+/* flat stickers drawn in code: one dark line, plain colors, a white edge so they show on any hair */
+const LINE='#5a0716',sticker=(w,h,fn,edge=9)=>{const a=canvas(w,h),c=a.getContext('2d');c.lineJoin=c.lineCap='round';c.lineWidth=9;c.strokeStyle=LINE;fn(c);if(!edge)return Object.assign(a,{src:'2d'});
+ const m=canvas(w,h),q=m.getContext('2d');q.drawImage(a,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#fff';q.fillRect(0,0,w,h);const k=canvas(w,h),o=k.getContext('2d');for(let i=0;i<24;i++)o.drawImage(m,Math.cos(i*.2618)*edge,Math.sin(i*.2618)*edge);o.drawImage(a,0,0);return Object.assign(k,{src:'2d'})};
+const shapeOf=(c,d,k,line=true)=>{const p=new Path2D(d);c.fillStyle=k;c.fill(p);if(line)c.stroke(p)},dot=(c,x,y,q,k,line)=>{c.beginPath();c.arc(x,y,q,0,7);c.fillStyle=k;c.fill();if(line)c.stroke()};
+const shine=(c,d,w=9)=>{c.save();c.strokeStyle='#ffffffd9';c.lineWidth=w;c.stroke(new Path2D(d));c.restore()};
+const HEART='M150 262C60 196 26 150 26 104C26 62 56 38 90 38C118 38 140 54 150 78C160 54 182 38 210 38C244 38 274 62 274 104C274 150 240 196 150 262Z';
+const cherryAt=(c,x,y,q)=>{dot(c,x,y,q,'#e0183f',true);c.save();c.lineWidth=q*.16;c.strokeStyle='#ffffffd9';c.beginPath();c.arc(x,y,q*.6,3.5,4.4);c.stroke();c.restore()};
+const FLAT={
+ ear:sticker(300,300,c=>{shapeOf(c,'M34 262C28 170 46 76 78 32C86 21 98 21 108 30C170 84 228 150 262 214C214 258 104 284 34 262Z','#e0183f');shapeOf(c,'M76 226C74 170 84 116 100 86C142 126 178 168 200 202C164 226 118 234 76 226Z','#ffb3c4',false)}),
+ bow:sticker(400,300,c=>{shapeOf(c,'M176 150C150 190 128 230 96 270L138 258L156 284C180 240 194 200 198 160Z','#ff7fa3');shapeOf(c,'M224 150C250 190 272 230 304 270L262 258L244 284C220 240 206 200 202 160Z','#ff7fa3');
+  shapeOf(c,'M186 128C140 60 76 30 44 44C20 56 20 184 44 198C76 212 146 186 186 148Z','#ff9dba');shapeOf(c,'M214 128C260 60 324 30 356 44C380 56 380 184 356 198C324 212 254 186 214 148Z','#ff9dba');
+  c.save();c.lineWidth=7;c.stroke(new Path2D('M172 132C140 118 112 112 84 114M172 144C146 146 122 154 102 164M228 132C260 118 288 112 316 114M228 144C254 146 278 154 298 164'));c.restore();
+  shapeOf(c,'M176 112C190 104 210 104 224 112C234 128 234 148 224 166C210 174 190 174 176 166C166 148 166 128 176 112Z','#ff7fa3');shine(c,'M58 72C64 64 72 62 82 64');shine(c,'M318 64C328 62 336 64 342 72')}),
+ cherry:sticker(300,300,c=>{c.save();c.lineWidth=20;c.stroke(new Path2D('M150 128C150 86 160 52 184 28'));c.strokeStyle='#4f9a4a';c.lineWidth=9;c.stroke(new Path2D('M150 128C150 86 160 52 184 28'));c.restore();shapeOf(c,'M176 44C206 22 244 26 268 52C240 76 202 76 176 44Z','#6cc062');cherryAt(c,146,196,80)}),
+ heart:sticker(300,300,c=>{shapeOf(c,HEART,'#ff4f7b');shine(c,'M62 112C60 90 72 74 90 70',13)}),
+ mini:sticker(300,300,c=>{c.lineWidth=0.01;shapeOf(c,HEART,'#ff6f93',false)},16),
+ crown:sticker(560,320,c=>{shapeOf(c,'M62 282L34 128L150 198L280 62L410 198L526 128L498 282C360 304 200 304 62 282Z','#ffd257');shapeOf(c,'M62 282L55 244C200 266 360 266 505 244L498 282C360 304 200 304 62 282Z','#ff9dba');
+  for(const[x,y,k]of[[150,226,'#ff4f7b'],[280,206,'#8a6bf0'],[410,226,'#6cc062']])dot(c,x,y,17,k,true);
+  c.save();c.translate(280,58);c.scale(.36,.36);c.translate(-150,-150);c.lineWidth=24;shapeOf(c,HEART,'#ff4f7b');c.restore();cherryAt(c,40,112,28);cherryAt(c,520,112,28);shine(c,'M66 172L74 214')}),
+ cookie:sticker(300,340,c=>{shapeOf(c,'M150 24C202 24 232 60 228 104C226 124 218 138 206 148C232 142 268 136 278 160C288 186 262 204 214 200C214 228 226 254 240 276C254 302 224 326 200 308C182 294 164 272 150 256C136 272 118 294 100 308C76 326 46 302 60 276C74 254 86 228 86 200C38 204 12 186 22 160C32 136 68 142 94 148C82 138 74 124 72 104C68 60 98 24 150 24Z','#d98a4a');
+  dot(c,122,92,9,LINE);dot(c,178,92,9,LINE);dot(c,100,114,12,'#ff9dba');dot(c,200,114,12,'#ff9dba');c.save();c.lineWidth=7;c.stroke(new Path2D('M130 112C138 126 162 126 170 112'));c.strokeStyle='#fffbf0';c.lineWidth=8;c.stroke(new Path2D('M110 54C122 40 136 54 150 42C164 54 178 40 190 54M36 158L48 190M264 158L252 190M72 276C84 270 92 288 106 284M228 276C216 270 208 288 194 284'));c.restore();
+  shapeOf(c,'M150 154L122 140L122 170Z','#e0183f');shapeOf(c,'M150 154L178 140L178 170Z','#e0183f');dot(c,150,196,8,'#ff4f7b');dot(c,150,222,8,'#ff4f7b')})
+};
+const chipOf=k=>c=>{const z=Math.min(116/k.width,84/k.height);c.drawImage(k,64-k.width*z/2,45-k.height*z/2,k.width*z,k.height*z)};
+/* the parts of a try-on that are painted on the face */
+const onFace=(c,f,fn)=>{c.save();c.translate(f.x,f.y);c.rotate(f.a);c.scale(f.d*f.pop,f.d*f.pop);c.lineCap=c.lineJoin='round';fn();c.restore()};
+function catFace(c,f){const[nx,ny]=f.nose;c.save();c.translate(nx,ny);c.rotate(f.a);const z=f.d*f.pop;c.scale(z,z);c.lineCap=c.lineJoin='round';
+ for(const[k,w]of[['#fff',.075],[LINE,.035]]){c.strokeStyle=k;c.lineWidth=w;for(const e of[-1,1])for(const[y,b]of[[-.02,-.1],[.12,.1]]){c.beginPath();c.moveTo(e*.52,y);c.quadraticCurveTo(e*.8,y+b*.3,e*1.1,y+b+.02*osc(2.2,e));c.stroke()}}
+ c.beginPath();c.moveTo(-.15,-.09);c.quadraticCurveTo(0,-.15,.15,-.09);c.quadraticCurveTo(.13,.06,0,.1);c.quadraticCurveTo(-.13,.06,-.15,-.09);c.closePath();c.strokeStyle='#fff';c.lineWidth=.1;c.stroke();c.strokeStyle=LINE;c.lineWidth=.035;c.fillStyle='#ff7fa3';c.fill();c.stroke();c.restore()}
+const PROPS2=[
  {n:'None'},
- {n:'Cat ears',src:ART.ears,draw:(c,f)=>at(c,EARS,f,0,-1.72,3)},
- {n:'Blush',chip(c){c.fillStyle='#f3cdb8';c.beginPath();c.arc(64,48,42,0,7);c.fill();c.fillStyle='#3a1510';for(const x of[46,82]){c.beginPath();c.arc(x,40,4,0,7);c.fill()}rosy(c,{x:64,y:40,d:36,a:0})},draw:(c,f)=>rosy(c,f)},
- {n:'Ribbon',pic:7,draw:(c,f)=>at(c,7,f,0,-1.5,2.7)},
- {n:'Cherries',pic:0,draw(c,f){for(const e of[f.jl,f.jr])put(c,0,e[0],e[1]+f.d*.62,f.d*.95)}},
- {n:'Heart cheeks',pic:5,draw(c,f){at(c,5,f,-.72,.62,.42);at(c,5,f,.72,.62,.42)}},
- {n:'Candy crown',pic:3,draw(c,f){[[2,-1.25,-1.02,-.7],[1,-.66,-1.5,-.3],[4,0,-1.7,0],[3,.66,-1.53,.3],[6,1.25,-1.02,.6]].forEach(([k,x,y,a])=>at(c,k,f,x,y,1.05,a))}},
- {n:'Cookie pal',pic:4,draw:(c,f)=>at(c,4,f,1.75,1.05,1.7,.12)}
+ {n:'Kitty',chip(c){c.save();c.translate(64,64);for(const e of[-1,1]){c.save();c.scale(e,1);c.drawImage(FLAT.ear,-52,-58,46,46);c.restore()}c.restore();catFace(c,{nose:[64,62],a:0,d:46,pop:1})},draw(c,f){const q=T%3.8,tw=q<.36?Math.sin(q*17.4)*.12*(1-q/.36):0,z=1.2*f.d*f.pop;
+  for(const e of[-1,1]){c.save();c.translate(f.x,f.y);c.rotate(f.a);c.translate(e*.8*f.d,-1.1*f.d);c.scale(-e,1);c.rotate(-.06-e*f.w*.35+f.b*.3+(e>0?tw:0));c.scale(1,1+f.b*.2);put(c,FLAT.ear,.02*z,-.42*z,z);c.restore()}catFace(c,f)}},
+ {n:'Blush',chip(c){dot(c,64,46,42,'#f3cdb8');dot(c,46,38,4,'#3a1510');dot(c,82,38,4,'#3a1510');rosy(c,{x:64,y:38,d:36,a:0,pop:1})},draw:(c,f)=>rosy(c,f)},
+ {n:'Ribbon',chip:chipOf(FLAT.bow),draw:(c,f)=>hang(c,FLAT.bow,f,0,-1.32,2,0,-.05,f.w*.25+.02*osc(2.2),1+.02*osc(4.4),1+f.b*.2)},
+ {n:'Cherries',chip:chipOf(FLAT.cherry),draw(c,f){[f.jl,f.jr].forEach((e,i)=>{const z=.8*f.d*f.pop,g=i?1:-1;c.save();c.translate(e[0]+g*.12*f.d,e[1]+.12*f.d);c.rotate(f.w*1.1+.04*osc(2.4));c.scale(g,1);put(c,FLAT.cherry,-.11*z,.4*z,z);c.restore()})}},
+ {n:'Heart cheeks',chip:chipOf(FLAT.heart),draw(c,f){const beat=1+.07*osc(5);for(const e of[-1,1]){for(let i=0;i<2;i++){const u=(T*.32+i/2+(e>0?.25:0))%1;c.save();c.globalAlpha=Math.min(1,u*5)*Math.min(1,(1-u)*2.5);at(c,FLAT.mini,f,e*(1.2+.35*u)+.07*Math.sin(u*8+i*2),.3-1.9*u,(.2+.12*i)*f.pop,.2*Math.sin(u*6+i));c.restore()}at(c,FLAT.heart,f,e*.7,.66,.44*beat*f.pop,e*.12)}}},
+ {n:'Crown',chip:chipOf(FLAT.crown),draw:(c,f)=>hang(c,FLAT.crown,f,0,-1.5,1.9,0,.24,f.w*.2,1-f.b*.1,1+f.b*.25)},
+ {n:'Cookie pal',chip:chipOf(FLAT.cookie),draw(c,f){const j=Math.abs(osc(2.6));hang(c,FLAT.cookie,f,1.75,1.1-.13*j,1.25,0,.5,.08*osc(2.6)+f.w*.3,1-.03*(j-.4),1+.05*(j-.4))}}
+];
+/* the 3D set, from the same pictures as the candies */
+const PROPS3=[
+ {n:'None'},
+ {n:'Cat ears',src:ART.ears,draw(c,f){const s=3*f.d*f.pop,h=s*EARS.height/EARS.width,iw=EARS.width/2,q=T%3.4,tw=q<.42?Math.sin(q*22)*.09*(1-q/.42):0;c.save();c.translate(f.x,f.y);c.rotate(f.a);c.translate(0,-1.48*f.d);
+  for(const e of[-1,1]){c.save();c.translate(e*s*.33,h*.42);c.rotate(f.w*.35+e*(f.b*.3+(e>0?tw:tw*.4)+.02*osc(2,e)));c.scale(1,1+f.b*.25);c.drawImage(EARS,e<0?0:iw,0,iw,EARS.height,(e<0?-.5:0)*s-e*s*.33,-h*.92,s/2,h);c.restore()}c.restore()}},
+ {n:'Blush',chip(c){c.fillStyle='#f3cdb8';c.beginPath();c.arc(64,48,42,0,7);c.fill();c.fillStyle='#3a1510';for(const x of[46,82]){c.beginPath();c.arc(x,40,4,0,7);c.fill()}blush3(c,{x:64,y:40,d:36,a:0})},draw:(c,f)=>blush3(c,f)},
+ {n:'Ribbon',pic:7,draw(c,f){hang(c,7,f,0,-1.34,2.3,0,-.1,f.w*.25+.02*osc(2.4),1+.03*osc(4.8)-f.b*.2,1+f.b*.3)}},
+ {n:'Cherries',pic:0,draw(c,f){[f.jl,f.jr].forEach((e,i)=>{const s=.85*f.d*f.pop,g=i?1:-1;c.save();c.translate(e[0]+g*.12*f.d,e[1]+.12*f.d);c.rotate(f.w*1.1+.04*osc(2.4));c.scale(g,1+f.b*.3);put(c,0,-.18*s,.45*s,s);c.restore()})}},
+ {n:'Heart cheeks',pic:5,draw(c,f){const q=T*1.25%1,beat=1+.16*(Math.exp(-((q-.12)**2)/.004)+.6*Math.exp(-((q-.36)**2)/.005));for(const e of[-1,1]){for(let i=0;i<3;i++){const u=(T*.32+i/3+(e>0?.17:0))%1;c.save();c.globalAlpha=Math.min(1,u*6)*(1-u)**.7;at(c,5,f,e*(1.2+.35*u)+.07*Math.sin(u*9+i*2),.4-1.9*u,.24*(1-u*.35)*f.pop,.35*Math.sin(u*8+i));c.restore()}at(c,5,f,e*.72,.62,.42*beat*f.pop,f.w*.3)}}},
+ {n:'Candy crown',pic:3,draw(c,f){[[2,-1.2,-.95,-.7],[1,-.66,-1.36,-.3],[4,0,-1.52,0],[3,.66,-1.36,.3],[6,1.2,-.95,.6]].forEach(([k,x,y,a],i)=>hang(c,k,f,x,y,1.05,0,.45,a+f.w*.35+.03*osc(2.4,i*1.3),1-f.b*.15,1+f.b*.35+.03*osc(3.6,i*1.3)))}},
+ {n:'Cookie pal',pic:4,draw(c,f){const j=Math.abs(osc(2.6));hang(c,4,f,1.75,1.1-.13*j,1.7,0,.45,.12+.08*osc(2.6)+f.w*.3,1-.05*(j-.4),1+.07*(j-.4)+f.b*.2)}}
 ];
 /* blush + freckles: multiply tints light skin, screen keeps the rose visible on deep skin */
 const DOTS=Array.from({length:34},(_,i)=>{const q=Math.sin(i*127.1)*43758.5,w=Math.sin(i*311.7)*24634.6,a=q-Math.floor(q),b=w-Math.floor(w);return[(a-.5)*1.9,.42+b*.36+Math.abs(a-.5)*.12,.011+b*.011]});
-function rosy(c,f){c.save();c.translate(f.x,f.y);c.rotate(f.a);c.scale(f.d,f.d);
+function blush3(c,f){c.save();c.translate(f.x,f.y);c.rotate(f.a);c.scale(f.d*(f.pop??1),f.d*(f.pop??1));
  const puff=(x,y,rx,ry,k,a)=>{c.save();c.translate(x,y);c.scale(rx,ry);const g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,k);g.addColorStop(.45,k+'99');g.addColorStop(1,k+'00');c.globalAlpha=a;c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()};
  for(const[o,k,a]of[['multiply','#ff6f88',.6],['screen','#8f1838',.34]]){c.globalCompositeOperation=o;for(const e of[-1,1])puff(e*.66,.62,.52,.36,k,a);puff(0,.6,.34,.17,k,a*.55)}
  c.globalCompositeOperation='multiply';c.globalAlpha=.5;c.fillStyle='#8a4028';for(const[x,y,q]of DOTS){c.beginPath();c.arc(x,y,q,0,7);c.fill()}
  c.restore()}
+/* both sets have the same order, so switching keeps the pick */
+let flat=true;try{flat=localStorage.getItem('look')!=='3d'}catch{}const PROPS=()=>flat?PROPS2:PROPS3;
+/* drawn-on blush: two flat ovals, three little lines each, a few freckles over the nose */
+const rosy=(c,f)=>onFace(c,f,()=>{for(const e of[-1,1]){c.fillStyle='#ff6f93';c.globalAlpha=.5;c.beginPath();c.ellipse(e*.72,.58,.33,.19,0,0,7);c.fill();c.globalAlpha=.9;c.strokeStyle='#e0183f';c.lineWidth=.04;for(const x of[-.13,0,.13]){c.beginPath();c.moveTo(e*.72+x+.045,.5);c.lineTo(e*.72+x-.045,.66);c.stroke()}}
+ c.globalAlpha=.75;c.fillStyle='#a8502f';for(const[x,y]of[[-.3,.5],[-.2,.6],[-.36,.64],[.3,.5],[.2,.6],[.36,.64]]){c.beginPath();c.arc(x,y,.022,0,7);c.fill()}});
 const at=(c,k,f,x,y,s,a=0)=>{const q=Math.cos(f.a),z=Math.sin(f.a);put(c,k,f.x+(x*q-y*z)*f.d,f.y+(x*z+y*q)*f.d,s*f.d,f.a+a)};
+/* a picture that turns and stretches around one point of itself: px, py are fractions of its size from the middle */
+const hang=(c,k,f,x,y,s,px,py,a,sx=1,sy=1)=>{const z=s*f.d*f.pop;c.save();c.translate(f.x,f.y);c.rotate(f.a);c.translate(x*f.d+px*z,y*f.d+py*z);c.rotate(a);c.scale(sx,sy);put(c,k,-px*z,-py*z,z);c.restore()};
 let faces=[],seen=[],finder=null,watching=false;
 const note=t=>{$('pill').hidden=!t;$('pill').textContent=t||''};
 /* the finder lives in a worker: this thread only draws */
@@ -558,28 +620,48 @@ async function watch(){
  try{note('Getting your try-on ready...');const f=await startFinder(),v=$('vid'),small=canvas(4,4),c=small.getContext('2d',{willReadFrequently:true});let miss=0;note(prop&&stream?'Finding your face...':'');
   while(stream&&prop){
    if(v.readyState>1&&v.videoWidth){const s=Math.min(1,320/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*s),h=Math.round(v.videoHeight*s);if(small.width!==w||small.height!==h){small.width=w;small.height=h}
-    c.drawImage(v,0,0,w,h);const got=await f.find({data:c.getImageData(0,0,w,h).data.buffer,w,h});if(!stream)break;
-    if(got.length){miss=0;note('');seen=got.map(n=>n.map(([x,y])=>[x*v.videoWidth,y*v.videoHeight]))}else if(++miss>5){seen=[];faces=[];if(miss>12)note('No face found. Move closer or add light.')}}
+    c.drawImage(v,0,0,w,h);const t0=performance.now(),got=await f.find({data:c.getImageData(0,0,w,h).data.buffer,w,h});if(!stream)break;
+    if(got.length){miss=0;note('');seen=met(got.map(n=>n.map(([x,y])=>[x*v.videoWidth,y*v.videoHeight])),t0)}else if(++miss>5){seen=[];faces=[];if(miss>12)note('No face found. Move closer or add light.')}}
    await wait(45)}
  }catch{finder=null;prop=0;marks();say("Try-ons couldn't run on this phone. Filters still work.")}
  note('');faces=[];seen=[];watching=false}
-/* glide toward the latest result on every frame, so props move smoothly even when the finder is slow */
-const glide=()=>{const W=$('vid').videoWidth;faces=seen.map(n=>{const o=faces.find(o=>Math.hypot(o[0][0]-n[0][0],o[0][1]-n[0][1])<W*.12);return o?n.map((q,i)=>[o[i][0]*.65+q[0]*.35,o[i][1]*.65+q[1]*.35]):n})};
+/* The finder is always a little late. So with a try-on, the camera picture is held back by about that much, never more than 0.17 seconds,
+ and the props are placed where the face was in that same picture. A still face is smoothed a lot, so props don't shake */
+let reel=[],cam=null,late=120;
+function hold1(){const v=$('vid'),w=v.videoWidth,h=v.videoHeight,now=performance.now();if(!w)return;
+ let k=reel.length>7||reel[0]&&reel[1]&&reel[1].t<=now-late?reel.shift():canvas(w,h);if(k.width!==w||k.height!==h){reel=[];k=canvas(w,h)}k.getContext('2d').drawImage(v,0,0);k.t=now;reel.push(k);
+ cam=reel[0];for(const q of reel)if(q.t<=now-late)cam=q}
+const mix=(a,b,k)=>a.map((q,i)=>[q[0]+(b[i][0]-q[0])*k,q[1]+(b[i][1]-q[1])*k]);
+/* where a found face was at time t: between two results if we have them, or a short guess past the newest */
+const where=(n,t,sure)=>{let b=n;while(b.p&&b.p.t>=t)b=b.p;if(t<b.t&&b.p)return mix(b.p,b,(t-b.p.t)/(b.t-b.p.t));const lead=t>n.t?Math.min(t-n.t,180)*sure:0;return b.map(q=>[q[0]+n.v[0]*lead,q[1]+n.v[1]*lead])};
+const mid=q=>[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2],wide=q=>Math.hypot(q[1][0]-q[0][0],q[1][1]-q[0][1])||1;
+const near=(list,n)=>{const m=mid(n);let b=null,d=wide(n)*2.2;for(const o of list){const q=mid(o),e=Math.hypot(q[0]-m[0],q[1]-m[1]);if(e<d){d=e;b=o}}return b};
+const met=(got,t)=>got.map(n=>{const o=near(seen,n),m=mid(n);n.t=t;n.v=[0,0];if(o&&t>o.t&&t-o.t<600){n.p=o;if(o.p)o.p.p=null;late+=(Math.max(50,Math.min(170,performance.now()-t+t-o.t))-late)*.15;const p=mid(o);n.v=[0,1].map(i=>o.v[i]*.35+(m[i]-p[i])/(t-o.t)*.65)}return n});
+let glid=0;
+const glide=()=>{const now=performance.now(),dt=Math.min(60,now-glid);glid=now;T=now/1000;faces=seen.map(n=>{
+ const d=wide(n),go=Math.hypot(...n.v)*1000/d,sure=Math.min(1,Math.max(0,(go-.25)/.8)),o=near(faces,n);
+ const goal=where(n,cam?cam.t:now,sure);if(!o)return Object.assign(goal,{at:now,m:mid(goal),u:[0,0],w:0,wv:0,b:0,bv:0});
+ const k=1-Math.exp(-dt/(100-92*sure)),f=goal.map((q,i)=>[o[i][0]+(q[0]-o[i][0])*k,o[i][1]+(q[1]-o[i][1])*k]),m=mid(f),s=dt/1000;
+ /* loose parts are springs pushed by the head speeding up and slowing down */
+ const u=s?[0,1].map(i=>o.u[i]*.6+(m[i]-o.m[i])/d/s*.4):o.u,push=s?[0,1].map(i=>Math.max(-45,Math.min(45,(u[i]-o.u[i])/s))):[0,0],lim=x=>Math.max(-.6,Math.min(.6,x));
+ const wv=o.wv+(-95*o.w-6*o.wv+push[0])*s,bv=o.bv+(-170*o.b-8*o.bv+push[1])*s;return Object.assign(f,{at:o.at,m,u,wv,bv,w:lim(o.w+wv*s),b:lim(o.b+bv*s)})})};
 /* one frame: mirrored video + props, no filter (the filter is added on top, so it can still be changed later) */
 function frameOf(w,h,k=canvas(w,h)){const v=$('vid'),c=k.getContext('2d'),mir=face==='user';if(!v.videoWidth)return k;
- c.save();if(mir){c.translate(w,0);c.scale(-1,1)}cover(c,v,0,0,w,h);c.restore();
+ c.save();if(mir){c.translate(w,0);c.scale(-1,1)}cover(c,prop&&cam||v,0,0,w,h);c.restore();
  if(prop){const s=Math.max(w/v.videoWidth,h/v.videoHeight),ox=(v.videoWidth-w/s)/2,oy=(v.videoHeight-h/s)/2,m=([x,y])=>{const X=(x-ox)*s;return[mir?w-X:X,(y-oy)*s]};
-  for(const f of faces){let[l,r,jl,jr]=f.map(m);if(l[0]>r[0]){[l,r]=[r,l];[jl,jr]=[jr,jl]}PROPS[prop].draw(c,{x:(l[0]+r[0])/2,y:(l[1]+r[1])/2,d:Math.hypot(r[0]-l[0],r[1]-l[1]),a:Math.atan2(r[1]-l[1],r[0]-l[0]),jl,jr})}}
+  for(const f of faces){let[l,r,jl,jr,nose]=f.map(m);if(l[0]>r[0]){[l,r]=[r,l];[jl,jr]=[jr,jl]}PROPS()[prop].draw(c,{x:(l[0]+r[0])/2,y:(l[1]+r[1])/2,d:Math.hypot(r[0]-l[0],r[1]-l[1]),a:Math.atan2(r[1]-l[1],r[0]-l[0]),jl,jr,nose,w:mir?-f.w:f.w,b:f.b,pop:age(f)})}}
  return k}
+/* props spring into place when a face shows up */
+const age=f=>{const q=(performance.now()-f.at)/1000;return q>.8?1:1-Math.exp(-7*q)*Math.cos(13*q)};
 let last=0,slow=0;
 function tick(t=0){if(!stream)return;requestAnimationFrame(tick);if(t-last<30)return;const gap=t-last;last=t;const k=$('live'),a=performance.now();
- if(prop)glide();frameOf(k.width,k.height,k);filter(k.getContext('2d'),FILTERS[filt],0,0,k.width,k.height);
+ if(prop){hold1();glide()}else if(cam){reel=[];cam=null}frameOf(k.width,k.height,k);filter(k.getContext('2d'),FILTERS[filt],0,0,k.width,k.height);
  /* a phone that can't keep up gets a smaller preview; the saved shots stay full size */
  if(gap<1000&&(gap>70||performance.now()-a>28))slow++;else slow=Math.max(0,slow-1);if(slow>25&&k.width>400){k.width=Math.round(k.width/1.5);k.height=Math.round(k.height/1.5);slow=0}}
 
 /* ---------- SHOOTING ---------- */
 function snap(im,w=1056,h=736){const k=canvas(w,h);cover(k.getContext('2d'),im,0,0,w,h);return k}
-const stopCam=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;faces=[];seen=[];$('vid').srcObject=null};
+const stopCam=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;faces=[];seen=[];$('vid').srcObject=null;reel=[];cam=null};
 async function openCam(){stopCam();const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1280},height:{ideal:960}},audio:false});stream=s;const v=$('vid');v.srcObject=s;await v.play();tick();if(prop)watch()}
 let want=null;
 const busy=b=>{$('booth').classList.toggle('live',b);$('idle').hidden=b;$('busy').hidden=!b};
@@ -601,7 +683,7 @@ async function shoot(list){
   $('card').hidden=false;$('card').textContent=prompts?deck[n%deck.length]:list.length>1?`Shot ${n+1} of ${list.length}`:'Get ready';await wait(prompts?2300:1100);if(run!==me)return;
   $('card').hidden=true;const clip=[];
   for(let s=secs;s>0;s--){$('count').textContent=s;beep(660);
-   if(s>1)await wait(900);else for(let k=0;k<12;k++){await wait(75);if(run!==me)return;clip.push(frameOf(...size(i,330)))}
+   if(s>1)await wait(900);else for(let k=0;k<13;k++){await wait(70);if(run!==me)return;clip.push(frameOf(...size(i,330)))}
    if(run!==me)return}
   $('count').textContent='';click();shots[i]=frameOf(...size(i));filts[i]=filt;clips[i]=clip;
   $('flash').classList.remove('go');void $('flash').offsetWidth;$('flash').classList.add('go');lamps(n+1);await wait(700);if(run!==me)return}
@@ -803,8 +885,12 @@ const halfBlob=()=>{const k=canvas(1056,1472),c=k.getContext('2d');mine().forEac
 $('half').onclick=async()=>give(await halfBlob(),'kendi-half.jpg');
 async function moving(ok){
  const{GIFEncoder,quantize,applyPalette}=await import('./vendor/gifenc.esm.js');
- const w=W>600?480:360,h=Math.round(w*H/W),k=canvas(w,h),c=k.getContext('2d',{willReadFrequently:true}),g=GIFEncoder();
- for(let i=0;i<12;i++){if(!ok())return null;render(c,{live:true,t:i/12});const d=c.getImageData(0,0,w,h).data,p=quantize(d,256);g.writeFrame(applyPalette(d,p),w,h,{palette:p,delay:110});await wait(0)}
+ const w=W>600?480:360,h=Math.round(w*H/W),k=canvas(w,h),c=k.getContext('2d',{willReadFrequently:true}),g=GIFEncoder(),N=24,shot=t=>{render(c,{live:true,t});return c.getImageData(0,0,w,h).data};
+ /* one set of colors for every frame, so nothing flickers; pixels that did not change are left out, so the file stays small */
+ const pick=new Uint8ClampedArray(w*h*4);for(let a=0;a<3;a++){if(!ok())return null;const d=new Uint32Array(shot(a/3).buffer),p=new Uint32Array(pick.buffer);for(let i=a;i<p.length;i+=3)p[i]=d[i];await wait(0)}
+ const colors=quantize(pick,255),all=[...colors,[0,0,0]];let was=null;
+ for(let i=0;i<N;i++){if(!ok())return null;const now=applyPalette(shot(i/N),colors);let px=now;if(was){px=now.slice();for(let j=0;j<px.length;j++)if(px[j]===was[j])px[j]=255}was=now;
+  g.writeFrame(px,w,h,{palette:i?undefined:all,delay:70,transparent:!!i,transparentIndex:255,dispose:1});await wait(0)}
  g.finish();return new Blob([g.bytes()],{type:'image/gif'})}
 
 /* ---------- SHARE OR SAVE: one window. The file is made as soon as a kind is picked, because phones only open their share menu right after a tap ---------- */
@@ -834,7 +920,8 @@ $('save').onclick=()=>{if(sel>=0){sel=-1;draw()}$('sendimg').removeAttribute('sr
 $('sendx').onclick=()=>$('send').close();$('send').onclick=e=>{if(e.target===$('send')){const b=$('send').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('send').close()}};
 $('sendlink').onclick=()=>{$('send').close();shareStrip()};
 const marks=()=>{[...$('lfilt').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===filt));[...$('lprop').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===prop))};
-$('lprop').append(...PROPS.map((p,i)=>el('button',{onclick(){prop=i;say('');marks();if(!prop)note('');if(prop&&stream)watch()}},...(p.chip?[(()=>{const k=canvas(128,90);p.chip(k.getContext('2d'));return k})()]:p.src?[el('img',{src:p.src,alt:''})]:p.pic==null?[]:[pic(p.pic)]),p.n)));
+const fitting=()=>{$('lprop').replaceChildren(...PROPS().map((p,i)=>el('button',{onclick(){prop=i;say('');marks();if(!prop)note('');if(prop&&stream)watch()}},...(p.chip?[(()=>{const k=canvas(128,90);p.chip(k.getContext('2d'));return k})()]:p.src?[el('img',{src:p.src,alt:''})]:p.pic==null?[]:[pic(p.pic)]),p.n)));marks()};fitting();
+seg($('dims'),['2D','3D'],i=>flat===!i,i=>{flat=!i;fitting();try{localStorage.setItem('look',flat?'2d':'3d')}catch{}});
 
 /* ---------- FRIEND LINKS (Supabase) ---------- */
 const API='https://nvetevfkpaebautvyenb.supabase.co/functions/v1/kendi-booth',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im52ZXRldmZrcGFlYmF1dHZ5ZW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjgyMzcsImV4cCI6MjExMjY0NDIzN30.OKoTjvTh5EF_5JoVmStOZfy2XaldnnlGwcFLsMSMpao';
