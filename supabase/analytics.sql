@@ -146,3 +146,5 @@ end $$;
 
 revoke all on function public.kendi_track(text, uuid, text, text, jsonb), public.kendi_admin_setup(text, text), public.kendi_admin_login(text), public.kendi_admin_logout(text), public.kendi_admin_stats(text, int) from public;
 grant execute on function public.kendi_track(text, uuid, text, text, jsonb), public.kendi_admin_setup(text, text), public.kendi_admin_login(text), public.kendi_admin_logout(text), public.kendi_admin_stats(text, int) to anon, authenticated;
+
+notify pgrst, 'reload schema';

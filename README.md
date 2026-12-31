@@ -83,7 +83,7 @@ Then open <http://localhost:8000>. Merging to `main` puts changes live on Vercel
 | `vendor/` | The libraries listed under Credits, and the face worker. |
 | `docs/` | Screenshots. |
 
-**Links between friends** use Supabase: the table `kendi_rooms`, the private bucket `kendi-halves`, the edge function `kendi-booth` and the hourly cleanup job `kendi-booth-sweep`, all in the `study-buddies` project. The key in `index.html` is the public anon key, which is meant to be visible. The table and bucket are closed to it, and only the edge function can read them.
+**Links between friends** use Supabase: the table `kendi_rooms`, the private bucket `kendi-halves`, the edge function `kendi-booth` and the hourly cleanup job `kendi-booth-sweep`, all in the `study-buddies` project. The visit counts live there too, in the private schema `kendi_stats`. The key in `index.html` is the public anon key, which is meant to be visible. The table and bucket are closed to it, and only the edge function can read them.
 
 ## Credits
 

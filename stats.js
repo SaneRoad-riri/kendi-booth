@@ -1,6 +1,6 @@
 /* Anonymous counts for /admin: which pages open and which buttons get used. Never photos, names or notes.
    The tables and functions behind it are in supabase/analytics.sql. The key is the public one, meant to be visible. */
-const STATS={url:'https://lnjruslegwwnoddnymqa.supabase.co/rest/v1/rpc/',key:'sb_publishable_iBOoCcdpyw08aXkKen36RA_nNHl_vrc',site:'kendi-booth.vercel.app',
+const STATS={url:'https://nvetevfkpaebautvyenb.supabase.co/rest/v1/rpc/',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im52ZXRldmZrcGFlYmF1dHZ5ZW5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNjgyMzcsImV4cCI6MjExMjY0NDIzN30.OKoTjvTh5EF_5JoVmStOZfy2XaldnnlGwcFLsMSMpao',site:'kendi-booth.vercel.app',
  rpc(fn,body){return fetch(this.url+fn,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:this.key},body:JSON.stringify(body)})}};
 /* counting must never get in the way of the booth, so every problem here is swallowed */
 const stat=(()=>{let id='',on=false,ref='';
