@@ -7,7 +7,7 @@ const avg=(p,a,b)=>{let x=0,y=0;for(let i=a;i<b;i++){x+=p[i].x;y+=p[i].y}return[
 async function find({data,w,h}){
  const t=F.tf.tidy(()=>F.tf.tensor4d(new Uint8Array(data),[1,h,w,4],'int32').slice([0,0,0,0],[1,h,w,3]).toFloat());
  try{const got=await F.detectAllFaces(t,new F.TinyFaceDetectorOptions({inputSize:256,scoreThreshold:.32})).withFaceLandmarks(true);
-  return got.slice(0,5).map(g=>{const p=g.landmarks.positions;return[avg(p,36,42),avg(p,42,48),[p[1].x,p[1].y],[p[15].x,p[15].y]].map(([x,y])=>[x/w,y/h])})}
+  return got.slice(0,5).map(g=>{const p=g.landmarks.positions;return[avg(p,36,42),avg(p,42,48),[p[1].x,p[1].y],[p[15].x,p[15].y],[p[30].x,p[30].y]].map(([x,y])=>[x/w,y/h])})}
  finally{t.dispose()}}
 const ready=(async()=>{
  F.tf.setWasmPaths({'tfjs-backend-wasm.wasm':here+'tfjs-backend-wasm.wasm','tfjs-backend-wasm-simd.wasm':here+'tfjs-backend-wasm-simd.wasm','tfjs-backend-wasm-threaded-simd.wasm':here+'tfjs-backend-wasm-simd.wasm'});
