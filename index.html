@@ -694,7 +694,7 @@ seg($('pens'),PENS,i=>i===pen,i=>pen=i);seg($('sizes'),WIDTHS.map(q=>q[0]),i=>i=
 seg($('inks'),INKS.map(()=>''),i=>INKS[i]===penC,i=>penC=INKS[i]);[...$('inks').children].forEach((b,i)=>{b.style.background=INKS[i];b.setAttribute('aria-label','Color '+(i+1))});
 fontGo=seg($('fonts'),FONTS.map(q=>q[0]),i=>i===wf,i=>{wf=i;restyle(s=>s.f=i)});[...$('fonts').children].forEach((b,i)=>b.style.fontFamily=FONTS[i][1]);
 inkGo=seg($('tinks'),INKS.map(()=>''),i=>INKS[i]===wc,i=>{wc=INKS[i];restyle(s=>s.c=wc)});[...$('tinks').children].forEach((b,i)=>{b.style.background=INKS[i];b.setAttribute('aria-label','Word color '+(i+1))});
-const quick=()=>$('quick').replaceChildren(...[...(ny?['Happy New Year!',String(NY()),'Bye '+(NY()-1),'Manigong Bagong Taon!']:[]),'bestie','day 1','sweet!','labyu','barkada','core memory','slay','miss u'].map(t=>el('button',{textContent:t,onclick:()=>write(t)})));quick();
+const quick=()=>$('quick').replaceChildren(...[...(ny?['Happy New Year!',String(NY()),'Bye '+(NY()-1),'Cheers to '+NY()+'!']:[]),'bestie','day 1','sweet!','labyu','barkada','core memory','slay','miss u'].map(t=>el('button',{textContent:t,onclick:()=>write(t)})));quick();
 seg($('secs'),['3 sec','5 sec','10 sec'],i=>[3,5,10][i]===secs,i=>secs=[3,5,10][i]);
 const tintGo=seg($('tints'),TINTS.map(()=>''),i=>FRAMES[frame].name==='My color'&&TINTS[i]===tint,i=>paintTint(TINTS[i]));
 function paintTint(k){tint=k;frame=FRAMES.length-1;tintGo();[...$('frames').children].forEach(b=>b.setAttribute('aria-pressed',false));paint()}
