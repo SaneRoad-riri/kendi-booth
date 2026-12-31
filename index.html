@@ -214,9 +214,8 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
 #which{display:flex;flex-wrap:nowrap}#which button{flex:1 1 0;padding-inline:4px}#which [aria-pressed=true]{background:var(--red);color:var(--cream)}
 .pane label{display:grid;gap:5px}
 .pane label.btn{display:inline-flex}
-.bar{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.8fr) minmax(0,1fr);gap:8px}.bar button{min-height:52px;font-size:19px;padding-inline:6px;white-space:nowrap}
-#saveback:has(+[hidden]){grid-column:1/-1}
-#link{display:grid;gap:12px;order:-1;border-bottom:1.5px solid var(--red);padding-bottom:14px}#p-save .btn,#p-save button{width:100%}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}.bar button{min-height:52px;font-size:19px;padding-inline:6px;white-space:nowrap}
+#link{display:grid;gap:12px}#p-save .btn,#p-save button{width:100%}
 @media(min-width:721px){.tools .chips{flex-wrap:wrap}.tools h2{font-size:min(104px,7vw);white-space:nowrap}}
 @media(min-width:721px) and (max-width:1000px){.bar button{font-size:17px;gap:5px}}
 @media(min-width:761px){#laypick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}#laypick button{min-width:0;padding-inline:2px}}
@@ -279,17 +278,15 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;j
     <div class="lbl">Bottom of the strip</div><div class="two"><button id="ttog" aria-pressed="true">Title: shown</button><button id="dtog" aria-pressed="true">Date: shown</button></div><label for="ename">Change the title<input type="text" id="ename" maxlength="26" placeholder="Your names, event or org"></label><div class="two"><label class="btn" for="logo">Add logo<input class="file" id="logo" type="file" accept="image/*"></label><button id="nologo">Remove logo</button></div></div>
    <div class="pane" id="p-note" hidden><label for="note">Secret note on the back<textarea id="note" rows="3" maxlength="180" placeholder="To you, from me..."></textarea></label><div class="two"><button id="drawback">Draw on the back</button><button class="main sharebtn">Share with note</button></div><p class="hint">They open your link, then tap to flip it and read this.</p></div>
    <div class="pane" id="p-save" hidden>
-    <button class="main sharebtn">Make a link to share</button>
-    <div class="two"><button id="story">Story size, 9:16</button><button id="sheet">Print sheet, 4×6</button><button id="saveback">The back</button><button id="half">My half to send</button></div>
-    <button id="gif2">Share as a moving GIF</button>
     <div id="link" hidden>
      <p id="linkmsg"></p>
      <button class="main" id="mklink"></button>
      <div id="linkbox" hidden><img id="qr" alt="QR code for the friend link" width="180" height="180" style="border:1.5px solid var(--ink)"><input type="text" id="url" readonly aria-label="Friend link"><div class="two"><button id="copy">Copy link</button><button id="sharel">Share link</button></div></div>
      <button id="wipe" hidden>Delete our photos now</button>
     </div>
+    <button id="half">Save my half to send</button>
    </div>
-   <div class="bar"><button id="again"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.600"/></svg><span id="againt">New photos</span></button><button id="gif" aria-label="Save as a moving GIF"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M7 4.500v15l12-7.500z"/></svg>GIF</button><button class="main" id="save">Save</button></div>
+   <div class="bar"><button id="again"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.600"/></svg><span id="againt">New photos</span></button><button class="main" id="save"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11M8 7l4-4 4 4M5 12v8h14v-8"/></svg>Share or save</button></div>
   </div>
  </div>
 </section>
@@ -305,6 +302,11 @@ footer p{max-width:36em;margin:auto}
 .dlg{border:1.5px solid var(--ink);border-radius:2px;background:var(--cream);color:var(--red);padding:18px;max-width:min(92vw,420px);text-align:center}
 #ask .two{margin-top:16px}
 .dlg::backdrop{background:#260007cc}
+#send{width:min(92vw,400px);max-height:96dvh;padding:16px}#send .x{position:absolute;right:8px;top:8px;width:44px;min-height:44px;padding:0;border:0}#send .x svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#kinds{margin-right:46px}.pre{height:min(46dvh,430px);margin:14px 0 8px;display:grid;place-items:center}.pre>*{grid-area:1/1}.pre img{max-width:100%;max-height:min(46dvh,430px);min-height:0}.pre img.old{opacity:.25}#sendmsg:not(:empty){background:var(--cream);border:1.5px solid var(--ink);padding:6px 14px;z-index:1}
+#sendhint{margin-bottom:10px}#sendhint:empty{display:none}#send .ctl .main{min-height:56px}#sizes2 button{font-size:16px}
+#sendalt[hidden]+#sendlink{grid-column:1/-1}
+#send :disabled{opacity:.5;cursor:default}
 #show img{display:block;max-height:58vh;max-width:100%;margin:12px auto}
 @media(max-width:720px){#far .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -319,6 +321,14 @@ footer p{max-width:36em;margin:auto}
 <footer><img class="bow" alt="" style="width:120px"><p>Your photos stay in your browser unless you make a link. Friend links are deleted after 24 hours and shared strips after 7 days, or sooner if you tap delete. Save your strip before you close the page.</p></footer>
 <dialog id="ask" class="dlg"><p>Your photos aren't saved yet. If you take new ones, these will be gone.</p><div class="two"><button id="stay">Keep these</button><button class="main" id="fresh">Take new photos</button></div></dialog>
 <dialog id="gave" class="dlg"><h2 style="font-size:56px">Your link</h2><p id="gavemsg"></p><img id="gqr" alt="QR code for your strip" width="180" height="180" style="border:1.5px solid var(--ink)"><input type="text" id="gurl" readonly aria-label="Link to your strip"><div class="two" style="margin:12px 0"><button id="gcopy">Copy link</button><button class="main" id="gshare">Share link</button></div><a class="btn" id="gopen" target="_blank" rel="noopener" style="width:100%;text-decoration:none;margin-bottom:10px">See what they'll see</a><div class="two"><button id="gwipe">Delete link</button><button id="gclose">Close</button></div></dialog>
+<dialog id="send" class="dlg" aria-label="Share or save your strip">
+ <button class="x" id="sendx" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <div class="seg" id="kinds"></div>
+ <div class="pre"><img id="sendimg" alt="What you will share"><p id="sendmsg" role="status"></p></div>
+ <p class="hint" id="sendhint"></p>
+ <div class="ctl"><button class="main" id="sendgo"></button><div class="two"><button id="sendalt"></button><button id="sendlink">Send a link</button></div></div>
+ <details id="sendmore"><summary>Other sizes</summary><div class="seg" id="sizes2"></div></details>
+</dialog>
 <dialog id="show" class="dlg"><p id="showmsg"></p><img id="showimg" alt="Your finished picture"><div class="ctl" style="margin-bottom:10px"><button class="main" id="sharef" hidden>Save to Photos or share</button><button id="savef" hidden>Download</button></div><button id="closeshow">Close</button></dialog>
 
 <script src="art.js"></script>
@@ -617,7 +627,7 @@ function setLayout(n,quiet){if(duo()&&LAYOUTS[n].cells.length!==4)return say('Tw
 function develop(fresh){
  if(fresh){stk=bag.map((k,n)=>{const q=spots();return{k,x:q[n%q.length][0],y:q[n%q.length][1],s:170*U,r:(n%2?.2:-.2)}});ink=[];inkB=[];hist=[];sel=-1;$('flip').classList.remove('f')}
  const f=$('flip');f.classList.remove('print');f.classList.toggle('load',fresh&&!calm);$('room').classList.toggle('rise',fresh);
- show('room');hand=false;if(fresh)tuck(false,true);hold(false);away();$('half').hidden=!duo();if(fresh)resetLink();linkUI();redoButtons();saved=false;
+ show('room');hand=false;if(fresh)tuck(false,true);hold(false);away();$('t-save').hidden=!duo();if(!duo()&&openTab==='save')tab('layout');if(fresh)resetLink();linkUI();redoButtons();saved=false;
  /* draw everything first, then move it: nothing heavy happens while the strip slides */
  stale=true;draw();if(party)guest();if(fresh&&openTab!==(duo()?'save':'layout'))tab(duo()?'save':'layout');
  if(fresh&&!calm)requestAnimationFrame(()=>requestAnimationFrame(()=>{f.classList.replace('load','print');whirr()}))}
@@ -669,8 +679,8 @@ function candies(){$('candies').replaceChildren(...CANDY.map((c,k)=>el('button',
 function jars(){$('jars').replaceChildren(...CANDY.slice(0,8).map((c,k)=>{return el('button',{className:'jar',onclick(){audio();if(bag.length>=12)return say('Your bag is full. Tap a candy in it to take one out.');say('');bag.push(k);beep(500+k*60,.1);bagged()}},pic(k),c.name)}))}
 function bagged(){$('bag').replaceChildren(...(bag.length?bag.map((k,n)=>{const b=el('button',{onclick(){bag.splice(n,1);bagged()}},pic(k));b.setAttribute('aria-label','Take out '+CANDY[k].name);return b}):['Your bag is empty.']))}
 function choose(box,items,get,set){const go=()=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===get()));box.replaceChildren(...items.map((n,i)=>{const b=el('button',{onclick(){set(i);go();paint()}});b.append(...n);return b}));go()}
-const IC={layout:'M4 4h7v16H4zM14 4h6v7h-6zM14 14h6v6h-6z',frame:'M3 4h18v16H3zM7 8h10v8H7z',candy:'M9 9l6 6M8 8a4 4 0 0 1 6 0l2 2a4 4 0 0 1-6 6l-2-2a4 4 0 0 1 0-6zM5 3l1 4M3 5l4 1M19 21l-1-4M21 19l-4-1',draw:'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',photo:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5',event:'M5 6V4h14v2M12 4v16M9 20h6',note:'M4 5h16v14H4zM4 6l8 7 8-7',save:'M12 3v11M8 7l4-4 4 4M5 12v8h14v-8'};
-const TABS={layout:'Layout',frame:'Frames',candy:'Candy',draw:'Draw',photo:'Photos',event:'Text',note:'Note',save:'Share'};
+const IC={layout:'M4 4h7v16H4zM14 4h6v7h-6zM14 14h6v6h-6z',frame:'M3 4h18v16H3zM7 8h10v8H7z',candy:'M9 9l6 6M8 8a4 4 0 0 1 6 0l2 2a4 4 0 0 1-6 6l-2-2a4 4 0 0 1 0-6zM5 3l1 4M3 5l4 1M19 21l-1-4M21 19l-4-1',draw:'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',photo:'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5',event:'M5 6V4h14v2M12 4v16M9 20h6',note:'M4 5h16v14H4zM4 6l8 7 8-7',save:'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-4 2-6 6-6s6 2 6 6M16 11a3 3 0 1 0 0-6M17 14c3 .4 5 2.400 5 6'};
+const TABS={layout:'Layout',frame:'Frames',candy:'Candy',draw:'Draw',photo:'Photos',event:'Text',note:'Note',save:'Friend'};
 function redoButtons(){whichButtons()}
 $('retake').onclick=()=>{const i=which<0?mine()[0]:which;if(src==='camera'){filt=filts[i];marks();shoot([i])}else{oneAt=i;$('one').click()}};
 /* on a phone the tools tuck down to the tabs, so the strip has the screen. Scrolling the page does it too */
@@ -770,7 +780,7 @@ addEventListener('pointerdown',()=>{if(party)left=60},true);
 $('party').onclick=async()=>{party=true;document.body.classList.add('party');$('leave').hidden=false;$('more').open=false;$('more').hidden=true;$('mode').value='solo';try{await document.documentElement.requestFullscreen?.()}catch{}try{awake=await navigator.wakeLock?.request('screen')}catch{}scrollTo(0,0)};
 $('leave').onclick=()=>{party=false;clearInterval(clock);document.body.classList.remove('party');$('leave').hidden=true;$('more').hidden=false;$('againt').textContent='New photos';awake?.release?.();if(document.fullscreenElement)document.exitFullscreen()};
 
-/* ---------- SAVING ---------- */
+/* ---------- SAVING: give() hands over one finished file (a half, or a strip someone was sent) ---------- */
 async function give(blob,name,gif){
  const u=URL.createObjectURL(blob),f=new File([blob],name,{type:blob.type}),can=!!navigator.canShare?.({files:[f]})&&(gif||matchMedia('(pointer:coarse)').matches),get=()=>el('a',{href:u,download:name}).click();
  if(!can)get();
@@ -778,26 +788,51 @@ async function give(blob,name,gif){
  $('sharef').onclick=()=>navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError'){get();$('showmsg').textContent='Sharing did not open, so it was saved to your downloads.'}});
  $('showimg').src=u;$('showmsg').textContent=can?(gif?'Your GIF is ready to share.':'Your picture is ready.'):gif?'Your GIF is saved to your downloads. Send it from there.':'Saved to your downloads.';$('show').showModal()}
 const png=k=>new Promise(r=>k.toBlob(r,'image/png'));
-$('save').onclick=async()=>{const z=W>600?1.5:2,k=canvas(W*z,H*z);render(k.getContext('2d'));await give(await png(k),'kendi-booth.png');saved=true};
-$('saveback').onclick=async()=>{backside();give(await png($('back')),'kendi-note.png')};
 const full=z=>{const k=canvas(W*z,H*z);render(k.getContext('2d'));return k},jpg=k=>new Promise(r=>k.toBlob(r,'image/jpeg',.94));
 /* 4x6 inch sheet at 600 dots per inch: narrow strips print two to a page, with a cutting line */
-$('sheet').onclick=async()=>{const k=canvas(2400,3600),c=k.getContext('2d'),a=full(2);c.fillStyle='#fff';c.fillRect(0,0,2400,3600);
+const printed=()=>{const k=canvas(2400,3600),c=k.getContext('2d'),a=full(2);c.fillStyle='#fff';c.fillRect(0,0,2400,3600);
  if(W===1200)c.drawImage(a,0,0,2400,3600);
  else if(W===600){const y=(3600-H*2)/2;c.drawImage(a,0,y);c.drawImage(a,1200,y);c.strokeStyle='#b9a9a4';c.lineWidth=3;c.setLineDash([24,18]);c.strokeRect(1200,-9,0,3620);if(y)c.strokeRect(-9,y,2420,H*2)}
  else{const w=1720,h=w/H*W;for(const y of[180,180+h+100]){c.save();c.translate(1200,y+h/2);c.rotate(Math.PI/2);c.drawImage(a,-h/2,-w/2,h,w);c.restore()}}
- await give(await jpg(k),'kendi-print-4x6.jpg');saved=true};
-$('story').onclick=async()=>{const k=canvas(1080,1920),c=k.getContext('2d'),dark=lum(tint)<.42&&frame===FRAMES.length-1,bg=frame===FRAMES.length-1?tint:[1,3,4,10].includes(frame)?'#f6d5d3':RED;c.fillStyle=bg;c.fillRect(0,0,1080,1920);
+ return jpg(k)};
+const storied=()=>{const k=canvas(1080,1920),c=k.getContext('2d'),dark=lum(tint)<.42&&frame===FRAMES.length-1,bg=frame===FRAMES.length-1?tint:[1,3,4,10].includes(frame)?'#f6d5d3':RED;c.fillStyle=bg;c.fillRect(0,0,1080,1920);
  const a=full(1.5),s=Math.min(1560/H,860/W),w=W*s,h=H*s;[...new Set(stk.filter(q=>!q.t).map(q=>q.k))].concat([0,7,2,4]).slice(0,6).forEach((q,i)=>put(c,q,[95,985,120,965,90,990][i],[250,430,960,1130,1650,1500][i],190,[-.3,.25,.2,-.2,.15,-.25][i]));
  c.save();c.translate(540,960);c.rotate(-.035);c.shadowColor='#26000788';c.shadowBlur=60;c.shadowOffsetY=26;c.drawImage(a,-w/2,-h/2,w,h);c.restore();
- await give(await jpg(k),'kendi-story.jpg');saved=true};
+ return jpg(k)};
 const halfBlob=()=>{const k=canvas(1056,1472),c=k.getContext('2d');mine().forEach((n,i)=>{c.drawImage(shots[n],0,736*i);filter(c,FILTERS[filts[n]],0,736*i,1056,736)});return new Promise(r=>k.toBlob(r,'image/jpeg',.9))};
 $('half').onclick=async()=>give(await halfBlob(),'kendi-half.jpg');
-$('gif').onclick=$('gif2').onclick=async()=>{const all=[$('gif'),$('gif2')];all.forEach(b=>b.disabled=true);sel=-1;paint(true);say('Making your GIF...');try{
+async function moving(ok){
  const{GIFEncoder,quantize,applyPalette}=await import('./vendor/gifenc.esm.js');
  const w=W>600?480:360,h=Math.round(w*H/W),k=canvas(w,h),c=k.getContext('2d',{willReadFrequently:true}),g=GIFEncoder();
- for(let i=0;i<12;i++){render(c,{live:true,t:i/12});const d=c.getImageData(0,0,w,h).data,p=quantize(d,256);g.writeFrame(applyPalette(d,p),w,h,{palette:p,delay:110});await wait(0)}
- g.finish();say('');await give(new Blob([g.bytes()],{type:'image/gif'}),'kendi-moving-strip.gif',true);saved=true}catch{say('The GIF could not be made. Try again.')}all.forEach(b=>b.disabled=false)};
+ for(let i=0;i<12;i++){if(!ok())return null;render(c,{live:true,t:i/12});const d=c.getImageData(0,0,w,h).data,p=quantize(d,256);g.writeFrame(applyPalette(d,p),w,h,{palette:p,delay:110});await wait(0)}
+ g.finish();return new Blob([g.bytes()],{type:'image/gif'})}
+
+/* ---------- SHARE OR SAVE: one window. The file is made as soon as a kind is picked, because phones only open their share menu right after a tap ---------- */
+const KINDS=[
+ {n:'Moving GIF',it:'GIF',file:'kendi-moving-strip.gif',make:moving},
+ {n:'Still picture',it:'picture',file:'kendi-booth.png',make:()=>png(full(W>600?1.5:2))},
+ {n:'Story 9:16',it:'story',file:'kendi-story.jpg',make:storied},
+ {n:'Print 4×6',it:'print sheet',file:'kendi-print-4x6.jpg',make:printed},
+ {n:'The back',it:'back',file:'kendi-note.png',make:()=>{backside();return png($('back'))},back:true}
+];
+let kind=0,chose=false,job=0,ready2={},readyAt=-1,out=null;
+const moves=()=>stk.length>0||mine().some(i=>clips[i]);
+const kindGo=[seg($('kinds'),KINDS.slice(0,2).map(q=>q.n),i=>i===kind,i=>{chose=true;prep(i)}),seg($('sizes2'),KINDS.slice(2).map(q=>q.n),i=>i+2===kind,i=>prep(i+2))];
+async function prep(n){kind=n;kindGo.forEach(f=>f());const q=KINDS[n],id=++job,ok=()=>id===job&&$('send').open,can0=matchMedia('(pointer:coarse)').matches;
+ if(readyAt!==edits){for(const k in ready2)URL.revokeObjectURL(ready2[k].u);ready2={};readyAt=edits}
+ out=null;$('sendgo').disabled=$('sendalt').disabled=true;$('sendgo').textContent=(can0?'Share ':'Download ')+q.it;$('sendalt').textContent=can0?'Download':'Share';$('sendhint').textContent='';
+ if(!ready2[n]){$('sendimg').classList.add('old');$('sendmsg').textContent=n?'One moment...':'Making it move...';await wait(30);if(!ok())return;
+  try{const b=await q.make(ok);if(!b||!ok())return;ready2[n]={f:new File([b],q.file,{type:b.type}),u:URL.createObjectURL(b)}}catch{if(ok())$('sendmsg').textContent='That did not work. Tap it again to retry.';return}}
+ out=ready2[n];const can=!!navigator.canShare?.({files:[out.f]}),first=can&&can0;$('sendimg').src=out.u;$('sendimg').classList.remove('old');$('sendmsg').textContent='';
+ $('sendgo').textContent=(first?'Share ':'Download ')+q.it;$('sendalt').textContent=first?'Download':'Share';$('sendalt').hidden=!can;$('sendgo').disabled=$('sendalt').disabled=false;
+ $('sendgo').onclick=first?pass:keepIt;$('sendalt').onclick=first?keepIt:pass;
+ $('sendhint').textContent=n===0&&!moves()?'Nothing moves here yet. Add candy, or take your shots with the camera.':first?'To keep it in your photos, tap Share, then Save Image.':''}
+const done=()=>{if(!KINDS[kind].back)saved=true};
+const keepIt=()=>{el('a',{href:out.u,download:out.f.name}).click();done();$('sendhint').textContent='Saved to your downloads.'};
+const pass=()=>navigator.share({files:[out.f]}).then(done,e=>{if(e.name!=='AbortError'){keepIt();$('sendhint').textContent='Sharing did not open, so it was saved to your downloads.'}});
+$('save').onclick=()=>{if(sel>=0){sel=-1;draw()}$('sendimg').removeAttribute('src');$('sizes2').lastElementChild.hidden=!($('note').value.trim()||inkB.length);$('sendmore').open=false;$('send').showModal();prep(chose&&kind<2?kind:moves()?0:1)};
+$('sendx').onclick=()=>$('send').close();$('send').onclick=e=>{if(e.target===$('send')){const b=$('send').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('send').close()}};
+$('sendlink').onclick=()=>{$('send').close();shareStrip()};
 const marks=()=>{[...$('lfilt').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===filt));[...$('lprop').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===prop))};
 $('lprop').append(...PROPS.map((p,i)=>el('button',{onclick(){prop=i;say('');marks();if(!prop)note('');if(prop&&stream)watch()}},...(p.chip?[(()=>{const k=canvas(128,90);p.chip(k.getContext('2d'));return k})()]:p.src?[el('img',{src:p.src,alt:''})]:p.pic==null?[]:[pic(p.pic)]),p.n)));
 
