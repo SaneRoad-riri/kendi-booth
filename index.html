@@ -813,7 +813,7 @@ document.querySelectorAll('#booth .home,#room .home').forEach(b=>b.onclick=()=>{
 addEventListener('popstate',()=>{if(history.state==='in'){if(kept)$('resume').click()}else if(!location.hash)menu()});
 $('resume').onclick=()=>{if(back)return reopen();$('mode').value=keptMode;if(duo()&&cells.length!==4)setLayout(0,true);develop(false)};
 /* a new strip after the menu: drop the old note and links, but keep a friend's invite that is still waiting */
-function renew(){if(!kept)return;hold(false);back=null;made=null;$('note').value='';if(role==='b'&&!sent&&duo())return;resetLink();code='';role='a';friend=null;linkOn=false;$('guest').hidden=true}
+function renew(){if(!kept)return;hold(false);back=null;made=null;$('note').value='';if(role==='b'&&code&&!sent&&duo())return;resetLink();code='';role='a';friend=null;linkOn=false;$('guest').hidden=true}
 
 /* ---------- BUTTONS ---------- */
 $('start').onclick=()=>{stat('start');renew();clear();shoot(mine())};
@@ -935,21 +935,21 @@ async function call(body){let r;try{r=await fetch(API,{method:'POST',headers:{'C
  const did={share:'link',create:'invite',join:'joined'}[body.action];if(did)stat(did);
  return r.headers.get('content-type')?.includes('image')?r.blob():r.json()}
 const b64=async b=>{const u=new Uint8Array(await b.arrayBuffer());let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t)};
-let sent=false,poll=0,linkOn=false,sending=false,turnNo=0,back=null;
+let sent=false,missed='',poll=0,linkOn=false,sending=false,turnNo=0,back=null;
 /* the waiting strip is remembered on this phone, so a refresh or a closed tab does not lose the friend's shots */
 const WAIT={get(){try{return JSON.parse(localStorage.getItem('waiting'))}catch{return null}},set(v){try{v?localStorage.setItem('waiting',JSON.stringify(v)):localStorage.removeItem('waiting')}catch{}},drop(c){if(c&&WAIT.get()?.code===c)WAIT.set(null)}};
 /* keep the layout, frame and candies with it */
 const remember=()=>{const w=WAIT.get();if(role==='a'&&code&&w?.code===code)WAIT.set({...w,lay,frame:FRAMES[frame].name==='My color'?0:frame,stk:stk.filter(s=>s.t||s.k<CANDY0)})};addEventListener('pagehide',remember);
 const INVITE={get(){try{return sessionStorage.getItem('invite')||''}catch{return''}},set(c){try{c?sessionStorage.setItem('invite',c):sessionStorage.removeItem('invite')}catch{}}};
-function resetLink(){turnNo++;if(role==='a'){WAIT.drop(code);code='';linkOn=false}sent=false;clearInterval(poll)}
+function resetLink(){turnNo++;if(role==='a'){WAIT.drop(code);code='';linkOn=false}sent=false;missed='';clearInterval(poll)}
 /* what the big button does next: invite, send the link, send my half back, or share the finished strip */
 const step=()=>!duo()?'save':role==='b'?(code&&!sent?'reply':'save'):friend?'save':linkOn?'link':'invite';
 const openFriend=()=>{if(openTab!=='save'||tucked)tab('save')};
 const onlyMine=()=>{if(duo()&&(role==='b'?sent:linkOn))say('Changed on your strip only. Your friend has the shots you sent.')};
 function linkUI(){setTimeout(sheet);$('link').hidden=!duo()||(role==='a'&&!!friend&&!code);const g=role==='b',w=step();
  $('savet').textContent={save:'Share or save',reply:'Send to my friend',link:'Send the link',invite:'Invite my friend'}[w];$('save').disabled=sending;
- $('linkbox').hidden=w!=='link';$('wipe').hidden=!code||(g&&!sent);$('half').hidden=!!code;
- $('linkmsg').textContent=g?(sent?'Sent! It lands on your friend\'s strip when they open their page. Delete the photos only after they have it.':code?'Your friend is waiting for your two shots. Send them back to finish the strip. They are deleted after 24 hours.':'The shared photos are deleted. Your strip is still here to save.'):friend?"Your friend's shots are in. The strip is whole!":linkOn?'Waiting for your friend. Their two shots land here by themselves. You can leave and come back on this device within 24 hours.':'Invite a friend to take the other two. Anyone with the link can see your two shots until they are deleted, 24 hours from now.'}
+ $('linkbox').hidden=w!=='link';$('wipe').hidden=!code||(g&&!sent);$('half').hidden=!!code||!!missed;
+ $('linkmsg').textContent=g?(sent?'Sent! It lands on your friend\'s strip when they open their page. Delete the photos only after they have it.':code?'Your friend is waiting for your two shots. Send them back to finish the strip. They are deleted after 24 hours.':missed||'The shared photos are deleted. Your strip is still here to save.'):friend?"Your friend's shots are in. The strip is whole!":linkOn?'Waiting for your friend. The first friend to send gets the spot, and their shots land here by themselves. You can leave and come back on this device within 24 hours.':'Invite a friend to take the other two. The first friend to send gets the spot. Anyone with the link can see your two shots until they are deleted, 24 hours from now.'}
 async function getHalf(who,c=code){return split(await load(await call({action:'photo',code:c,who})))}
 const friendUrl=c=>location.origin+location.pathname+'#r-'+c;
 /* look for the friend's half every few seconds, and at once when this page comes back into view */
@@ -967,7 +967,9 @@ async function sendHalf(){if(sending)return;sending=true;const me=turnNo,g=role=
   if(g){await call({action:'join',code:c0,photo});INVITE.set('');if(me===turnNo){sent=true;msg='Sent to your friend!'}}
   else{const q=await call({action:'create',photo});if(me!==turnNo)call({action:'delete',code:q.code}).catch(()=>{});
    else{code=q.code;WAIT.set({code,until:q.expires_at});remember();waitFor(code)}}}
- catch(e){msg=e.message}sending=false;if(me===turnNo)say(msg);linkUI()}
+ catch(e){msg=e.message;
+  /* too late: someone else sent first, or the link is gone. Let them keep the strip they made */
+  if(g&&me===turnNo&&(e.status===409||e.status===404)){INVITE.set('');code='';missed=(e.status===409?'Another friend sent their shots first, so yours were not sent.':'This link has expired or was deleted, so your shots were not sent.')+' Your strip is still yours to save.';msg=e.status===409?'Another friend was faster!':e.message}}sending=false;if(me===turnNo)say(msg);linkUI()}
 async function sendUrl(){openFriend();if(!navigator.share)return $('copy').click();
  try{await navigator.share({title:'Kendi Booth',text:'Take the other half of our photo strip!',url:$('url').value});say('Now wait for your friend. Their shots land here.')}catch(e){if(e.name!=='AbortError'&&e.name!=='InvalidStateError')$('copy').click()}}
 /* after a refresh: offer the two-place strip again, from the halves behind the link */
