@@ -77,7 +77,8 @@ Then open <http://localhost:8000>. Merging to `main` puts changes live on Vercel
 |---|---|
 | `index.html` | The whole site. Look for the `LAYOUTS`, `SHAPES`, `CANDY`, `DECKS`, `FRAMES`, `FILTERS`, `PROPS2` and `PROPS3` lists to change things. |
 | `art.js` | The 3D artwork. Swap any picture for your own PNG or WebP data URI. |
-| `admin.html` | The private numbers page at `/admin`. |
+| `admin.html`, `admin.js` | The private numbers page at `/admin`. |
+| `vercel.json` | The safety rules browsers follow on this site. A new outside service must be added to its `Content-Security-Policy`, or the browser blocks it. |
 | `stats.js` | The anonymous counter, and the address of its database. |
 | `supabase/analytics.sql` | The tables and functions behind both. Safe to run again. |
 | `vendor/` | The libraries listed under Credits, and the face worker. |
